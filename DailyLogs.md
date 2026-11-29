@@ -4,6 +4,14 @@ A simple, plain-language record of every Git push across any branch (newest upda
 
 ---
 
+## 2026-11-29 — Added Ponytail Workspace Skill
+
+- **Branch Pushed:** `pikachu`
+- **What Changed:** Added the `ponytail` assistant skill (`.agents/skills/ponytail/SKILL.md`) to keep code changes minimal and responses concise.
+- **Status:** Documentation/skill-only update; no application code changed.
+
+---
+
 ## 2026-11-28 — Brand Redesign, Role Split & Editor Fixes
 
 - **Branches Pushed:** `pikachu` merged into `dev`

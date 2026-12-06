@@ -6,12 +6,13 @@
   --color-crimson: #dc1e26;
   --color-crimson-hover: #b9161d;
 
-  --color-obsidian: #0a0a0c;
-  --color-iron: #141418;
-  --color-steel: #27272a;
-  --color-chrome: #a1a1aa;
-  --color-silver: #d4d4d8;
-  --color-chalk: #fafafa;
+  /* Neutral roles. Names are historical; [data-theme='light'] below flips them. */
+  --color-obsidian: #000000; /* page ground */
+  --color-iron: #0f0f11; /* raised surface */
+  --color-steel: #27272a; /* hairlines, inputs */
+  --color-chrome: #a1a1aa; /* muted text */
+  --color-silver: #d4d4d8; /* secondary text */
+  --color-chalk: #fafafa; /* primary text */
 
   --color-access-ok: #10b981;
   --color-access-warn: #f59e0b;
@@ -19,23 +20,101 @@
 
   --font-display: var(--font-barlow-condensed), "Oswald", sans-serif;
   --font-sans: var(--font-plus-jakarta), var(--font-noto-bengali), "Inter", sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Front-desk and admin daytime theme (reception under bright light). */
+[data-theme='light'] {
+  --color-obsidian: #f4f4f6;
+  --color-iron: #ffffff;
+  --color-steel: #e4e4e7;
+  --color-chrome: #52525b;
+  --color-silver: #3f3f46;
+  --color-chalk: #18181b;
+  color-scheme: light;
+}
+
+/* Re-asserts the dark roles inside a light page (the portal sidebar stays dark). */
+[data-theme='dark'] {
+  --color-obsidian: #000000;
+  --color-iron: #0f0f11;
+  --color-steel: #27272a;
+  --color-chrome: #a1a1aa;
+  --color-silver: #d4d4d8;
+  --color-chalk: #fafafa;
+  color-scheme: dark;
+}
+
+:root {
+  color-scheme: dark;
+  accent-color: var(--color-crimson);
+  caret-color: var(--color-crimson);
+  scrollbar-color: var(--color-steel) var(--color-obsidian);
 }
 
 body {
-  background-color: #0a0a0c;
-  color: #fafafa;
+  background-color: var(--color-obsidian);
+  color: var(--color-chalk);
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
-.va-card {
-  background-color: #141418;
-  border: 1px solid #27272a;
+::selection {
+  background-color: var(--color-crimson);
+  color: #ffffff;
 }
 
-.va-led-rule {
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, #dc1e26 35%, #7f1118 75%, transparent 100%);
+:focus-visible {
+  outline: 2px solid var(--color-crimson);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+@layer components {
+  .va-card {
+    background-color: var(--color-iron);
+    border: 1px solid var(--color-steel);
+    border-radius: 1rem;
+  }
+
+  .va-label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-chrome);
+  }
+
+  .va-field {
+    width: 100%;
+    min-height: 3rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-steel);
+    background-color: var(--color-obsidian);
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+    color: var(--color-chalk);
+    transition: border-color 150ms;
+  }
+  textarea.va-field {
+    padding-block: 0.75rem;
+  }
+  .va-field::placeholder {
+    color: var(--color-chrome);
+  }
+  .va-field:focus {
+    outline: none;
+    border-color: var(--color-crimson);
+  }
+
+  .va-led-rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, #dc1e26 35%, #7f1118 75%, transparent 100%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

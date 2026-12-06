@@ -1,0 +1,68 @@
+import { BRANCH_CODES } from '@vintage/shared';
+
+export const NAV_LINKS = [
+  { href: '#locations', label: 'Locations' },
+  { href: '#training', label: 'Training' },
+  { href: '#memberships', label: 'Memberships' },
+  { href: '#free-pass', label: 'Free Pass' },
+  { href: '#faq', label: 'FAQ' },
+] as const;
+
+export const VALUE_POINTS = [
+  '24/7 member access',
+  '3 Dhaka clubs',
+  'Freeze up to 30 days',
+  'Coached floors',
+] as const;
+
+export const BRANCH_IMAGES: Record<string, { src: string; alt: string }> = {
+  [BRANCH_CODES.GULSHAN]: {
+    src: '/images/power-rack-detail.jpg',
+    alt: 'Matte-black and crimson power rack at Gulshan-1',
+  },
+  [BRANCH_CODES.DHANMONDI]: {
+    src: '/images/red-led-rack.jpg',
+    alt: 'Crimson LED mirror and squat racks at Dhanmondi',
+  },
+  [BRANCH_CODES.UTTARA]: {
+    src: '/images/strength-station.jpg',
+    alt: 'Pull-up tower and strength zone at Uttara Sector-7',
+  },
+};
+
+export const DEFAULT_STAFFED_HOURS = '06:00 AM – 11:00 PM (24/7 Member RFID)';
+
+export const INCLUDED_BENEFITS = [
+  '24/7 entry by RFID card or rotating 60-second QR pass',
+  'Smart locker pairing in the member app',
+  'Live floor occupancy before you leave home',
+  'Encrypted digital PAR-Q onboarding',
+  'Membership freeze from 3 to 30 days',
+  '15% off linked family accounts',
+] as const;
+
+export const PAYMENT_METHODS = 'bKash, Nagad, card or cash at reception, with 7-day split payments';
+
+export const FAQS = [
+  {
+    q: 'How does 24/7 access work vs. staffed hours?',
+    a: 'All three Dhaka clubs stay open to active members around the clock via RFID card or your rotating 60-second QR pass. Reception, walk-in onboarding and floor coaching run during daily staffed hours.',
+  },
+  {
+    q: 'Can I train across Gulshan-1, Dhanmondi, and Uttara?',
+    a: 'Home Club plans unlock your primary branch. The 3-Branch Roaming VIP plan opens every turnstile and smart locker across all Dhaka locations.',
+  },
+  {
+    q: 'What is the Off-Peak 1 PM–3 PM window?',
+    a: 'Our quietest floor hours, 1:00 PM to 3:00 PM, with reduced monthly dues and discounted off-peak group sessions.',
+  },
+  {
+    q: 'Can I pause my membership when travelling?',
+    a: 'Yes. Freeze an active membership from the member app for 3 to 30 days and your expiry date moves back automatically.',
+  },
+] as const;
+
+export function occupancyPct(current: number, max: number): number {
+  if (!max) return 0;
+  return Math.min(100, Math.round((current / max) * 100));
+}

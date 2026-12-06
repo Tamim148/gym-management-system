@@ -22,6 +22,9 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { withRlsContext } from '../../prisma/rls.helper';
 import { NotificationsService } from '../notifications/notifications.service';
 
+// Same cut-off for the "High Churn Alerts" KPI and the churn radar list.
+const HIGH_CHURN_RISK = 0.6;
+
 @Injectable()
 export class AdminService {
   constructor(
@@ -98,7 +101,7 @@ export class AdminService {
           tx.user.count({
             where: {
               role: UserRole.MEMBER,
-              churnRiskScore: { gte: 0.6 },
+              churnRiskScore: { gte: HIGH_CHURN_RISK },
               ...(branchScope ? { homeBranchId: branchScope } : {}),
             },
           }),
@@ -132,6 +135,7 @@ export class AdminService {
         where: {
           role: UserRole.MEMBER,
           status: { not: UserStatus.INACTIVE },
+          churnRiskScore: { gte: HIGH_CHURN_RISK },
           ...(branchScope ? { homeBranchId: branchScope } : {}),
         },
         include: {
@@ -245,16 +249,30 @@ export class AdminService {
   }
 
   listAuditLogs(actor: RequestAuthContext) {
-    return withRlsContext(this.prisma, actor, (tx) =>
-      tx.auditLog.findMany({
+    return withRlsContext(this.prisma, actor, async (tx) => {
+      const logs = await tx.auditLog.findMany({
         where:
           actor.role === UserRole.SUPER_ADMIN
             ? {}
             : { branchId: actor.branchId },
         orderBy: { createdAt: 'desc' },
         take: 100,
-      }),
-    );
+      });
+      // AuditLog has no User relation, so resolve actor names in one extra query.
+      const actors = await tx.user.findMany({
+        where: { id: { in: [...new Set(logs.map((l) => l.actorId))] } },
+        select: { id: true, fullName: true, role: true },
+      });
+      const byId = new Map(actors.map((a) => [a.id, a]));
+      return logs.map((l) => ({
+        ...l,
+        actorUserId: l.actorId,
+        actorName: byId.get(l.actorId)?.fullName ?? null,
+        actorRole: byId.get(l.actorId)?.role ?? null,
+        targetType: l.entityType,
+        targetId: l.entityId,
+      }));
+    });
   }
 
   async exportTransactionsCsv(actor: RequestAuthContext): Promise<string> {

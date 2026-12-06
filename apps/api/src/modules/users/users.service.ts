@@ -81,7 +81,8 @@ export class UsersService {
 
     return withRlsContext(this.prisma, actor, (tx) =>
       tx.user.findMany({
-        where: {
+        // Members only ever see their own dependents; all filters are ignored for them.
+        where: actor.role === UserRole.MEMBER ? { primaryPayerId: actor.userId } : {
           ...(targetBranchId ? { homeBranchId: targetBranchId } : {}),
           ...(filters.role ? { role: filters.role } : {}),
           ...(search

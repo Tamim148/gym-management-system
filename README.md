@@ -36,6 +36,18 @@ Multi-branch gym management, automated turnstile gatekeeping, billing, trainer s
 
 ---
 
+## Local Quickstart: No Cloud Accounts (PGlite)
+
+Runs the whole stack against a local Postgres-in-WASM database with `pgvector`. See **[docs/local_testing_and_deployment_plan.md](docs/local_testing_and_deployment_plan.md)** for the full steps, the demo data seed (`npm run db:demo`), the manual test script, and the deployment plan.
+
+```bash
+npm install && npx prisma generate
+npm run db:local                       # terminal 1 (set the local DATABASE_URL/DIRECT_URL from .env.example first)
+npx prisma migrate deploy && npx prisma db seed && npm run db:demo
+npm run build:shared && npm run dev:api  # terminal 2
+npm run dev:web                        # terminal 3
+```
+
 ## Local Quickstart (Neon PostgreSQL)
 
 1. **Install dependencies:**

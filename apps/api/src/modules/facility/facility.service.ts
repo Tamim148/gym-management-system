@@ -156,7 +156,7 @@ export class FacilityService {
     return equipment;
   }
 
-  listTickets(actor: RequestAuthContext, branchId?: string) {
+  async listTickets(actor: RequestAuthContext, branchId?: string) {
     if (
       actor.role !== UserRole.SUPER_ADMIN &&
       branchId &&
@@ -165,7 +165,7 @@ export class FacilityService {
       throw new ForbiddenException('Cross-branch ticket access forbidden');
     }
 
-    return withSystemRls(this.prisma, (tx) =>
+    const tickets = await withSystemRls(this.prisma, (tx) =>
       tx.equipmentTicket.findMany({
         where:
           actor.role === UserRole.MEMBER
@@ -187,6 +187,14 @@ export class FacilityService {
         take: 100,
       }),
     );
+    return tickets.map((t) => ({
+      ...t,
+      equipmentName: t.equipment.name,
+      zoneName: t.equipment.zoneName,
+      qrCodeToken: t.equipment.qrCodeToken,
+      branchId: t.equipment.branchId,
+      reportedByName: t.reportedBy.fullName,
+    }));
   }
 
   async createTicket(

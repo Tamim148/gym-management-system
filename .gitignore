@@ -29,3 +29,6 @@ uploads/
 # OS & Editor artifacts
 .DS_Store
 Thumbs.db
+
+# Local PGlite database (npm run db:local)
+.pglite/

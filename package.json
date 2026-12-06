@@ -10,6 +10,7 @@
     "seed": "tsx prisma/seed.ts"
   },
   "scripts": {
+    "db:local": "pglite-server --db=./.pglite --port=5433 --max-connections=10 -e @electric-sql/pglite-pgvector:vector",
     "build:shared": "npm run build --workspace=@vintage/shared",
     "build:api": "npm run build:shared && npm run build --workspace=@vintage/api",
     "build:web": "npm run build:shared && npm run build --workspace=@vintage/web",
@@ -23,13 +24,17 @@
     "prisma:validate": "prisma validate",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
-    "prisma:seed": "prisma db seed"
+    "prisma:seed": "prisma db seed",
+    "db:demo": "tsx prisma/seed-demo.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.6.0",
     "bcryptjs": "^2.4.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite-pgvector": "^0.1.1",
+    "@electric-sql/pglite-socket": "^0.3.1",
     "@playwright/test": "^1.52.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.13.0",

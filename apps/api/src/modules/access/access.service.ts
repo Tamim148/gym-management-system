@@ -654,7 +654,7 @@ export class AccessService {
     const effectiveBranchId =
       actor.role === UserRole.SUPER_ADMIN ? branchId : actor.branchId;
 
-    return withRlsContext(this.prisma, actor, (tx) =>
+    const logs = await withRlsContext(this.prisma, actor, (tx) =>
       tx.attendanceLog.findMany({
         where: effectiveBranchId ? { branchId: effectiveBranchId } : {},
         include: {
@@ -672,5 +672,12 @@ export class AccessService {
         take: 50,
       }),
     );
+    // Flat fields match the realtime gate events the front desk already consumes.
+    return logs.map((l) => ({
+      ...l,
+      memberName: l.user.fullName,
+      cardUid: l.cardUidScanned,
+      branchName: l.branch.name,
+    }));
   }
 }

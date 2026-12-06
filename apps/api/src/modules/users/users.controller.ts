@@ -32,7 +32,8 @@ import { UsersService } from './users.service';
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_MANAGER, UserRole.FRONT_DESK)
+  // MEMBER is allowed but the service limits members to their own family dependents
+  @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_MANAGER, UserRole.FRONT_DESK, UserRole.MEMBER)
   @Get()
   listUsers(
     @CurrentUser() user: RequestAuthContext,

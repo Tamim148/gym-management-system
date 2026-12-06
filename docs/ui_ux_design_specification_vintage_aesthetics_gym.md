@@ -13,8 +13,8 @@
 * **Logo Placement:** Store the official emblem at `public/images/logo.png` and display it in the Admin/Front-Desk sidebar header, login screen, digital Member QR Pass, Virtual Turnstile header, and generated PDF invoices.
 * **Unified PWA Strategy (Zero App Store Fees):** The Next.js frontend ships with `manifest.json` and a Service Worker so Members and Trainers can install the app onto Android and iOS home screens directly from the browser for $0.
 * **Theme Modes:**
-  * **Member & Trainer PWA (Dark Mode Default):** Deep obsidian canvas (`#0A0A0C`) and iron charcoal cards (`#141418`) with metallic steel borders (`#27272A`) and oxblood hero glows.
-  * **Front-Desk & Super Admin Portal (Light Mode Default + Dark Toggle):** Bright `#F4F4F6` workspace for daytime reception readability, anchored by a deep Obsidian (`#0F0F12`) & Oxblood (`#7F1118`) left navigation sidebar.
+  * **Storefront, Member & Trainer PWA (dark):** pure black canvas (`#000000`), iron cards (`#0F0F11`), steel hairlines (`#27272A`). No hero glows or gradients behind content; real photos carry the atmosphere.
+  * **Front-Desk & Super Admin Portal (light by default, dark toggle):** bright `#F4F4F6` workspace for daytime reception, with a dark sidebar. Theming is CSS-only: `PortalShell` sets `data-theme="light"|"dark"` on its root and `globals.css` flips the neutral tokens. Components never branch on a `lightMode` prop.
 
 ### 1.1 Official Brand Color Tokens
 
@@ -24,8 +24,8 @@
 | **Oxblood Shadow** | Oxblood Deep | `#560A0F` | Gradient depths, dark borders on maroon banners |
 | **Primary Action CTA** | Brand Crimson | `#DC1E26` | "AESTHETICS" wordmark — primary buttons (`Book Class`, `Renew Now`), active tab pills |
 | **CTA Hover** | Crimson Hover | `#B9161D` | Pressed/hover states for primary buttons |
-| **Dark Canvas** | Obsidian Black | `#0A0A0C` | Barbell shadow outlines — default Dark Mode background |
-| **Dark Card Surface** | Iron Charcoal | `#141418` | Dark steel plates — elevated cards, drawers, modals, bottom nav |
+| **Dark Canvas** | Obsidian Black | `#000000` | Barbell shadow outlines — default Dark Mode background |
+| **Dark Card Surface** | Iron Charcoal | `#0F0F11` | Dark steel plates — elevated cards, drawers, modals, bottom nav |
 | **Metallic Border** | Brushed Steel | `#27272A` | Crisp $1\text{px}$ card borders and dividers in Dark Mode |
 | **Metallic Accent** | Brushed Chrome | `#A1A1AA` | Silver laurel wreath & barbell — icons, muted text, streak badges |
 | **Primary Light Text** | Chalk White | `#FAFAFA` | White emblem figure — primary text on dark surfaces |
@@ -41,47 +41,25 @@
 * **UI Body & Tables:** `Plus Jakarta Sans` (or `Inter`) with `font-variant-numeric: tabular-nums` for aligned invoices, BDT totals, and class timers.
 * **Bangla Localization:** `Noto Sans Bengali` loaded as fallback for Bangla offers and receipts.
 
-### 1.3 Ready-to-Use Tailwind CSS v4 Tokens (`src/app/globals.css`)
+### 1.3 Tokens live in code
 
-```css
-@import "tailwindcss";
+The source of truth is `apps/web/src/app/globals.css` (Tailwind v4 `@theme` plus the `[data-theme]` overrides and the `.va-card`, `.va-field`, `.va-label` components). `apps/web/DESIGN.md` describes how to use them. Do not copy token values into this spec; they drift.
 
-@theme {
-  --color-oxblood: #7f1118;
-  --color-oxblood-deep: #560a0f;
-  --color-crimson: #dc1e26;
-  --color-crimson-hover: #b9161d;
-
-  --color-obsidian: #0a0a0c;
-  --color-iron: #141418;
-  --color-steel: #27272a;
-  --color-chrome: #a1a1aa;
-  --color-silver: #d4d4d8;
-  --color-chalk: #fafafa;
-
-  --color-access-ok: #10b981;
-  --color-access-warn: #f59e0b;
-  --color-access-denied: #ff2a3b;
-
-  --font-display: "Barlow Condensed", "Oswald", sans-serif;
-  --font-sans: "Plus Jakarta Sans", "Inter", "Noto Sans Bengali", sans-serif;
-}
-
-.va-card {
-  background-color: #141418;
-  border: 1px solid #27272a;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-
-.va-hero-gradient {
-  background: radial-gradient(circle at top right, #7f1118 0%, #141418 55%, #0a0a0c 100%);
-}
-```
+Rules that matter:
+* Crimson is the only loud colour. Text on crimson or oxblood is `text-white`, never `text-chalk` (chalk becomes near-black in light theme).
+* Use tokens, not hex, so both themes work. Surfaces that must stay dark (toast, QR pass, concierge, sidebar) set `data-theme="dark"`.
+* No eyebrow labels above headings, no numbered section headings, no one-sided accent bars on rounded cards, no gradient text.
 
 ### 1.4 Touch & Resilience Standards
 * Minimum $48 \times 48\text{dp}$ touch targets on mobile and reception tablets.
 * Skeleton loading states instead of full-page spinners; target PWA Time-to-Interactive $\le 2.0\text{ s}$.
 * Persistent top banner (**"Offline Mode — Local Queue Active"**) in Amber whenever the branch simulator or real network goes offline.
+
+---
+
+### 1.5 Storefront structure (reference: a large gym chain's site, structure only)
+
+We borrow the discipline, not the brand: pure black canvas, one accent, full-bleed photos, simple plans. The page runs: hero ("Three clubs. One membership." with **Join now** first and **Claim a free pass** second, plus a live crowd strip), locations (photo cards with Join here / Free pass), training blocks, plans (VIP marked "All 3 clubs"), free-pass form, FAQ, crimson closing band, footer. Branch, coach and price values are placeholders until the owners confirm them (see `apps/web/PRODUCT.md`). Never add testimonials or member counts that are not real.
 
 ---
 

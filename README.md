@@ -28,6 +28,9 @@ Multi-branch gym management, automated turnstile gatekeeping, billing, trainer s
 ├── packages/shared/           # @vintage/shared — TypeScript enums, business rules & Zod DTOs
 ├── apps/api/                  # @vintage/api — NestJS REST API & GET /health
 ├── apps/web/                  # @vintage/web — Next.js PWA (Vintage Aesthetics theme)
+│   ├── PRODUCT.md             # Who the site is for, brand commitments, facts still to confirm
+│   ├── DESIGN.md              # Visual system: tokens, theming, components, do's and don'ts
+│   └── src/components/        # One folder per surface (storefront, desk, admin, trainer, member, onboard) + ui/
 ├── docs/                      # Product, UI/UX, Database & Security specifications
 ├── GEMINI.md                  # Workspace architecture, branding & security guardrails
 ├── render.yaml                # Render Blueprint IaC for apps/api
@@ -98,5 +101,6 @@ npm run dev:web                        # terminal 3
 ## Specifications
 
 - [Product & Architecture Docs](docs/)
+- [Web product brief](apps/web/PRODUCT.md) and [design system](apps/web/DESIGN.md)
 - [Database Model, Schema, Migrations, RLS & Seed](docs/database/)
 - [Security Standards, Auth, Privacy, Threat Model & Checklist](docs/security/)

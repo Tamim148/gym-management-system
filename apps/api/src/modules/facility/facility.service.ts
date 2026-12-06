@@ -16,6 +16,7 @@ import {
   UserRole,
 } from '@vintage/shared';
 import { withSystemRls } from '../../common/rls-utils';
+import { assertSameBranch, resolveBranchFilter } from '../../common/branch-scope';
 import { UploadSanitizerService } from '../../common/upload-sanitizer.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { HARDWARE_ADAPTER, HardwareAdapter } from '../access/hardware.adapter';
@@ -32,17 +33,11 @@ export class FacilityService {
   ) {}
 
   listLockers(actor: RequestAuthContext, branchId?: string) {
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      branchId &&
-      branchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch locker access forbidden');
-    }
-    const effectiveBranch =
-      actor.role === UserRole.SUPER_ADMIN
-        ? branchId
-        : actor.branchId;
+    const effectiveBranch = resolveBranchFilter(
+      actor,
+      branchId,
+      'Cross-branch locker access forbidden',
+    );
 
     return withSystemRls(this.prisma, (tx) =>
       tx.smartLocker.findMany({
@@ -68,12 +63,7 @@ export class FacilityService {
       throw new NotFoundException('Smart locker not found');
     }
 
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      locker.branchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch locker tap forbidden');
-    }
+    assertSameBranch(actor, locker.branchId, 'Cross-branch locker tap forbidden');
 
     let targetUserId = actor.userId;
 
@@ -156,25 +146,21 @@ export class FacilityService {
     return equipment;
   }
 
-  listTickets(actor: RequestAuthContext, branchId?: string) {
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      branchId &&
-      branchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch ticket access forbidden');
-    }
+  async listTickets(actor: RequestAuthContext, branchId?: string) {
+    const effectiveBranch = resolveBranchFilter(
+      actor,
+      branchId,
+      'Cross-branch ticket access forbidden',
+    );
 
-    return withSystemRls(this.prisma, (tx) =>
+    const tickets = await withSystemRls(this.prisma, (tx) =>
       tx.equipmentTicket.findMany({
         where:
           actor.role === UserRole.MEMBER
             ? { reportedById: actor.userId }
-            : actor.role === UserRole.SUPER_ADMIN
-              ? branchId
-                ? { equipment: { branchId } }
-                : {}
-              : { equipment: { branchId: actor.branchId } },
+            : effectiveBranch
+              ? { equipment: { branchId: effectiveBranch } }
+              : {},
         include: {
           equipment: {
             include: {
@@ -187,6 +173,14 @@ export class FacilityService {
         take: 100,
       }),
     );
+    return tickets.map((t) => ({
+      ...t,
+      equipmentName: t.equipment.name,
+      zoneName: t.equipment.zoneName,
+      qrCodeToken: t.equipment.qrCodeToken,
+      branchId: t.equipment.branchId,
+      reportedByName: t.reportedBy.fullName,
+    }));
   }
 
   async createTicket(
@@ -261,12 +255,7 @@ export class FacilityService {
       throw new NotFoundException('Equipment ticket not found');
     }
 
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      existing.equipment.branchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch ticket update forbidden');
-    }
+    assertSameBranch(actor, existing.equipment.branchId, 'Cross-branch ticket update forbidden');
 
     return withSystemRls(this.prisma, async (tx) => {
       const updated = await tx.equipmentTicket.update({

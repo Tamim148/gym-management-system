@@ -154,4 +154,17 @@ describe('RBAC, Cross-Branch Isolation, Upload Fuzz & Prompt Injection Security 
       })
       .expect(400);
   });
+
+  it('lets a member list only their own family dependents, ignoring filters', async () => {
+    const farhana = await loginAs(app, 'farhana@demo.com');
+    const res = await withAuth(
+      request(app.getHttpServer()).get('/api/users?role=FRONT_DESK&search=a'),
+      farhana,
+    ).expect(200);
+    expect(res.body.map((u: { id: string }) => u.id)).toEqual([SEED_IDS.userRayhanFamily]);
+
+    const tariq = await loginAs(app, 'tariq@demo.com');
+    const empty = await withAuth(request(app.getHttpServer()).get('/api/users'), tariq).expect(200);
+    expect(empty.body).toEqual([]);
+  });
 });

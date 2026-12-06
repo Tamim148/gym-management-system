@@ -4,6 +4,22 @@ A simple, plain-language record of every Git push across any branch (newest upda
 
 ---
 
+## 2026-12-06 — Storefront Redesign, Motion Polish & Codebase Refactor
+
+- **Branch Pushed:** `pikachu`
+- **What Changed:**
+  - **Storefront:** Rebuilt the landing page on a pure-black canvas with the logo's crimson as the only accent. The new page has full-bleed club photos, location cards with Join / Free pass buttons, three simple plans, a free-pass form, an FAQ and a crimson closing band. Its structure takes reference from a large gym chain's site; their name, copy and colours are not used.
+  - **Motion & UI Polish:** Added hero, scroll, button, modal, toast, and FAQ animations (with reduced-motion fallbacks), hid the AI assistant on staff screens, raised tiny text to at least 12px, highlighted active admin section tabs, kept only the latest front-desk denial loud, and fitted the QR pass header on one line.
+  - **Portals:** Front-desk, admin, trainer, member, login and onboarding screens were split into small components and restyled. Light/dark mode now runs on CSS variables, replacing about 94 per-component switches.
+  - **Backend:** Shared helpers now handle branch permission checks, database row-security setup and the login-token secret.
+  - **Security fixes:**
+    - Production no longer falls back to a built-in dev login secret.
+    - The AI assistant now applies the same suspended-account check as the rest of the API.
+  - **Docs:** Added `apps/web/PRODUCT.md` and `apps/web/DESIGN.md`, and updated the UI/UX spec, the implementation plan and the README.
+- **Status:** 23 unit tests and 8 e2e tests pass; the web production build (16 routes) succeeds.
+
+---
+
 ## 2026-11-29 — Added Ponytail Workspace Skill
 
 - **Branch Pushed:** `pikachu`

@@ -151,3 +151,8 @@ export function apiPatch<T>(path: string, body?: unknown, options?: ApiFetchOpti
 export function apiDelete<T>(path: string, body?: unknown, options?: ApiFetchOptions): Promise<T> {
   return apiFetch<T>(path, { ...options, method: 'DELETE', body });
 }
+
+/** The server's message for an ApiError, else `fallback` (network errors, bugs). */
+export function errorMessage(err: unknown, fallback: string): string {
+  return err instanceof ApiError ? err.message : fallback;
+}

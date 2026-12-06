@@ -28,6 +28,7 @@ import {
 } from '@vintage/shared';
 import { CryptoService } from '../../common/crypto.service';
 import { SYSTEM_RLS_CONTEXT, withSystemRls, withTxRls } from '../../common/rls-utils';
+import { assertSameBranch, resolveBranchFilter } from '../../common/branch-scope';
 import { PrismaService } from '../../prisma/prisma.service';
 import { withRlsContext } from '../../prisma/rls.helper';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -129,11 +130,8 @@ export class BillingService {
       ) {
         throw new ForbiddenException('Cannot freeze another member subscription');
       }
-    } else if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      sub.user.homeBranchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch freeze forbidden');
+    } else {
+      assertSameBranch(actor, sub.user.homeBranchId, 'Cross-branch freeze forbidden');
     }
 
     if (
@@ -201,11 +199,8 @@ export class BillingService {
           'Members can only checkout for themselves or family dependents',
         );
       }
-    } else if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      targetUser.homeBranchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch checkout forbidden');
+    } else {
+      assertSameBranch(actor, targetUser.homeBranchId, 'Cross-branch checkout forbidden');
     }
 
     const now = new Date();
@@ -539,12 +534,7 @@ export class BillingService {
       throw new NotFoundException('Subscription not found');
     }
 
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      sub.user.homeBranchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch due settlement forbidden');
-    }
+    assertSameBranch(actor, sub.user.homeBranchId, 'Cross-branch due settlement forbidden');
 
     if (sub.dueAmountBdt <= 0) {
       throw new BadRequestException('Subscription has no outstanding dues');
@@ -615,13 +605,11 @@ export class BillingService {
   }
 
   async listTransactions(actor: RequestAuthContext, branchId?: string) {
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      branchId &&
-      branchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch transaction read forbidden');
-    }
+    const effectiveBranch = resolveBranchFilter(
+      actor,
+      branchId,
+      'Cross-branch transaction read forbidden',
+    );
 
     if (actor.role === UserRole.MEMBER) {
       return withRlsContext(this.prisma, actor, (tx) =>
@@ -632,9 +620,6 @@ export class BillingService {
         }),
       );
     }
-
-    const effectiveBranch =
-      actor.role === UserRole.SUPER_ADMIN ? branchId : actor.branchId;
 
     return withRlsContext(this.prisma, actor, (tx) =>
       tx.transaction.findMany({

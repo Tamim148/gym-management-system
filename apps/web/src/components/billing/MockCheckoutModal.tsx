@@ -17,7 +17,8 @@ import {
   type CheckoutResponse,
   type MockIpnWebhookDto,
 } from '@vintage/shared';
-import { ApiError, apiPost } from '@/lib/api';
+import { apiPost, errorMessage } from '@/lib/api';
+import { buttonClass } from '@/components/ui/Button';
 import { formatBdt } from '@/lib/dal';
 import type { MembershipPlanItem } from '@/lib/types';
 import { BrandCrest } from '@/components/ui/BrandCrest';
@@ -30,7 +31,6 @@ interface MockCheckoutModalProps {
   targetUserId?: string;
   targetUserName?: string;
   onSuccess?: (result: CheckoutResponse) => void;
-  lightMode?: boolean;
 }
 
 type GatewayTab = 'BKASH' | 'NAGAD' | 'CARD' | 'CASH';
@@ -79,7 +79,6 @@ export function MockCheckoutModal({
   targetUserId,
   targetUserName,
   onSuccess,
-  lightMode = false,
 }: MockCheckoutModalProps) {
   const [activeTab, setActiveTab] = useState<GatewayTab>('BKASH');
   const [promoCode, setPromoCode] = useState('');
@@ -177,9 +176,7 @@ export function MockCheckoutModal({
       });
       onSuccess?.(checkoutRes);
     } catch (err) {
-      const msg =
-        err instanceof ApiError ? err.message : 'Checkout request failed. Check API server.';
-      setStatusLog({ type: 'error', message: msg });
+      setStatusLog({ type: 'error', message: errorMessage(err, 'Checkout request failed. Check API server.') });
     } finally {
       setSubmittingMode(null);
     }
@@ -192,7 +189,6 @@ export function MockCheckoutModal({
       title="Bangladesh Mock Checkout"
       subtitle={`Sandbox Gateway · ${plan.name}${targetUserName ? ` · ${targetUserName}` : ''}`}
       maxWidthClass="max-w-xl"
-      lightMode={lightMode}
     >
       <div className="space-y-5">
         {/* Summary Strip */}
@@ -235,9 +231,7 @@ export function MockCheckoutModal({
                   className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition-colors ${
                     active
                       ? tab.accent
-                      : lightMode
-                        ? 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100'
-                        : 'border-steel bg-obsidian text-chrome hover:text-chalk'
+                      : 'border-steel bg-obsidian text-chrome hover:text-chalk'
                   }`}
                 >
                   {tab.id === 'CARD' ? (
@@ -269,11 +263,7 @@ export function MockCheckoutModal({
               value={walletAccount}
               onChange={(e) => setWalletAccount(e.target.value)}
               placeholder={selectedGateway.hint}
-              className={`min-h-12 w-full rounded-xl border px-3.5 text-sm outline-none focus:border-crimson ${
-                lightMode
-                  ? 'border-zinc-300 bg-white text-zinc-900'
-                  : 'border-steel bg-obsidian text-chalk'
-              }`}
+              className="va-field"
             />
           </label>
 
@@ -289,11 +279,7 @@ export function MockCheckoutModal({
                 value={promoCode}
                 onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
                 placeholder="EID20 or WINTER500"
-                className={`min-h-12 w-full rounded-xl border px-3.5 text-sm font-semibold uppercase outline-none focus:border-crimson ${
-                  lightMode
-                    ? 'border-zinc-300 bg-white text-zinc-900'
-                    : 'border-steel bg-obsidian text-chalk'
-                }`}
+                className="va-field font-semibold uppercase"
               />
             </label>
             <div className="mt-1.5 flex gap-2">
@@ -302,7 +288,7 @@ export function MockCheckoutModal({
                   key={code}
                   type="button"
                   onClick={() => setPromoCode(code)}
-                  className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-500 hover:bg-amber-500/20"
+                  className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-bold text-amber-500 hover:bg-amber-500/20"
                 >
                   Apply {code}
                 </button>
@@ -313,9 +299,7 @@ export function MockCheckoutModal({
 
         {/* Split / Partial Payment Option */}
         <div
-          className={`rounded-xl border p-3.5 ${
-            lightMode ? 'border-zinc-200 bg-zinc-50' : 'border-steel bg-obsidian'
-          }`}
+          className="rounded-xl border border-steel bg-obsidian p-3.5"
         >
           <label className="flex min-h-[40px] cursor-pointer items-center justify-between gap-3">
             <div>
@@ -349,11 +333,7 @@ export function MockCheckoutModal({
                   max={estimatedPricing.total}
                   value={partialAmount}
                   onChange={(e) => setPartialAmount(e.target.value)}
-                  className={`min-h-12 w-full rounded-xl border px-3.5 text-sm font-bold outline-none focus:border-crimson ${
-                    lightMode
-                      ? 'border-zinc-300 bg-white text-zinc-900'
-                      : 'border-steel bg-iron text-chalk'
-                  }`}
+                  className="va-field font-bold"
                 />
               </label>
             </div>
@@ -368,7 +348,7 @@ export function MockCheckoutModal({
               statusLog.type === 'success'
                 ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-500'
                 : statusLog.type === 'error'
-                  ? 'border-[#FF2A3B]/50 bg-[#FF2A3B]/15 text-[#FF2A3B]'
+                  ? 'border-access-denied/50 bg-access-denied/15 text-access-denied'
                   : 'border-amber-500/40 bg-amber-500/15 text-amber-500'
             }`}
           >
@@ -387,7 +367,7 @@ export function MockCheckoutModal({
             type="button"
             disabled={submittingMode !== null}
             onClick={() => handleCheckout('SUCCESS')}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-crimson px-4 py-3 text-sm font-bold uppercase tracking-wider text-chalk transition-colors hover:bg-crimson-hover disabled:opacity-50"
+            className={buttonClass('primary', 'md', 'w-full')}
           >
             <ShieldCheck className="h-5 w-5" strokeWidth={1.75} />
             {submittingMode === 'SUCCESS' ? 'Processing...' : 'Simulate Success'}
@@ -398,11 +378,7 @@ export function MockCheckoutModal({
               type="button"
               disabled={submittingMode !== null}
               onClick={() => handleCheckout('FAIL')}
-              className={`flex min-h-12 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold uppercase tracking-wider transition-colors disabled:opacity-50 ${
-                lightMode
-                  ? 'border-red-300 bg-red-50 text-red-700 hover:bg-red-100'
-                  : 'border-[#FF2A3B]/50 bg-[#FF2A3B]/10 text-[#FF2A3B] hover:bg-[#FF2A3B]/20'
-              }`}
+              className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-access-denied/50 bg-access-denied/10 px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-access-denied transition-colors hover:bg-access-denied/20 disabled:opacity-50"
             >
               <AlertTriangle className="h-4 w-4" strokeWidth={1.75} />
               {submittingMode === 'FAIL' ? 'Simulating...' : 'Simulate Failed Payment'}

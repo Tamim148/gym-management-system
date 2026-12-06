@@ -25,6 +25,7 @@ import { CryptoService } from '../../common/crypto.service';
 import { withSystemRls } from '../../common/rls-utils';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { getJwtAccessSecret } from './auth.decorators';
 
 interface RefreshTokenRecord {
   tokenHash: string;
@@ -70,14 +71,6 @@ export class AuthService {
     private readonly cryptoService: CryptoService,
     private readonly notificationsService: NotificationsService,
   ) {}
-
-  private getAccessSecret(): string {
-    const secret = process.env.JWT_ACCESS_SECRET?.trim();
-    if (process.env.NODE_ENV === 'production' && !secret) {
-      throw new Error('JWT_ACCESS_SECRET must be set in production');
-    }
-    return secret || 'vintage-aesthetics-dev-access-secret-256bit';
-  }
 
   private hashToken(raw: string): string {
     return crypto.createHash('sha256').update(raw).digest('hex');
@@ -384,7 +377,7 @@ export class AuthService {
         branchId,
         jti: crypto.randomUUID(),
       },
-      this.getAccessSecret(),
+      getJwtAccessSecret(),
       { expiresIn: accessTtlSeconds },
     );
 

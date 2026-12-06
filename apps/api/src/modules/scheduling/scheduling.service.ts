@@ -23,7 +23,9 @@ import {
   UserRole,
 } from '@vintage/shared';
 import { SYSTEM_RLS_CONTEXT, withSystemRls, withTxRls } from '../../common/rls-utils';
+import { assertSameBranch } from '../../common/branch-scope';
 import { PrismaService } from '../../prisma/prisma.service';
+import { isPostgres } from '../../prisma/rls.helper';
 import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
@@ -141,12 +143,7 @@ export class SchedulingService {
       );
     }
 
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      dto.branchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch session creation forbidden');
-    }
+    assertSameBranch(actor, dto.branchId, 'Cross-branch session creation forbidden');
 
     const startTime = new Date(dto.startTime);
     const endTime = new Date(dto.endTime);
@@ -367,12 +364,10 @@ export class SchedulingService {
     actor: RequestAuthContext,
     sessionId: string,
   ): Promise<BookSessionResponse> {
-    const isPostgres = process.env.DATABASE_URL?.startsWith('postgres');
-
     return withTxRls(
       this.prisma,
       async (tx) => {
-      if (isPostgres) {
+      if (isPostgres()) {
         // Row-level lock on Session prevents concurrent bookings from exceeding maxCapacity
         await tx.$queryRaw`SELECT id FROM "Session" WHERE id = ${sessionId} FOR UPDATE`;
       }
@@ -506,7 +501,6 @@ export class SchedulingService {
   }
 
   async cancelBooking(actor: RequestAuthContext, bookingId: string) {
-    const isPostgres = process.env.DATABASE_URL?.startsWith('postgres');
 
     const outcome = await withTxRls(
       this.prisma,
@@ -539,7 +533,7 @@ export class SchedulingService {
         throw new ForbiddenException('Cross-branch booking cancel forbidden');
       }
 
-      if (isPostgres) {
+      if (isPostgres()) {
         await tx.$queryRaw`SELECT id FROM "Session" WHERE id = ${booking.sessionId} FOR UPDATE`;
       }
 

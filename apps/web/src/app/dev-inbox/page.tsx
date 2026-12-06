@@ -19,9 +19,7 @@ import {
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BrandCrest } from '@/components/ui/BrandCrest';
-
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:4000';
+import { apiGet, errorMessage } from '@/lib/api';
 
 const CHANNELS = ['ALL', ...Object.values(NotificationChannel)] as const;
 const TRIGGERS = ['ALL', ...Object.values(NotificationTriggerType)] as const;
@@ -54,20 +52,10 @@ export default function DevInboxPage() {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await fetch(`${API_BASE}/api/notifications/dev-inbox`, {
-        credentials: 'include',
-      });
-      if (!res.ok) {
-        throw new Error(`Dev Inbox API returned HTTP ${res.status}`);
-      }
-      const data = (await res.json()) as NotificationItem[];
+      const data = await apiGet<NotificationItem[]>('/api/notifications/dev-inbox');
       setItems(Array.isArray(data) ? data : []);
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? `${err.message} — Start the NestJS API or run a checkout/OTP trigger to populate messages.`
-          : 'Unable to connect to Dev Inbox API.',
-      );
+      setErrorMsg(`${errorMessage(err, 'Unable to reach the API.')} Start the API, then trigger an OTP or checkout to see messages.`);
     } finally {
       setLoading(false);
     }
@@ -116,12 +104,10 @@ export default function DevInboxPage() {
                 <BrandCrest size={50} />
               </Link>
               <div>
-                <p className="text-xs font-medium text-chrome">
-                  Local Notification Dispatch Viewer
-                </p>
                 <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight text-chalk md:text-4xl">
-                  Free Dev Notification Inbox
+                  Dev inbox
                 </h1>
+                <p className="text-xs text-chrome">Every OTP, receipt and reminder the API would have sent.</p>
               </div>
             </div>
 
@@ -130,7 +116,7 @@ export default function DevInboxPage() {
                 type="button"
                 onClick={() => void loadInbox()}
                 disabled={loading}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-crimson px-4 text-xs font-bold uppercase tracking-wider text-chalk transition hover:bg-crimson-hover disabled:opacity-60"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-crimson px-4 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-crimson-hover disabled:opacity-60"
               >
                 <RefreshCw
                   className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`}
@@ -238,10 +224,10 @@ export default function DevInboxPage() {
                       </div>
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded bg-oxblood px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-chalk">
+                          <span className="rounded bg-oxblood px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-white">
                             {item.channel}
                           </span>
-                          <span className="rounded border border-steel bg-obsidian px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-access-warn">
+                          <span className="rounded border border-steel bg-obsidian px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-access-warn">
                             {item.triggerType}
                           </span>
                           <span className="text-xs text-chrome">

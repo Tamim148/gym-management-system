@@ -10,6 +10,7 @@ import * as jwt from 'jsonwebtoken';
 import { Server, Socket } from 'socket.io';
 import { withSystemRls } from '../../common/rls-utils';
 import { PrismaService } from '../../prisma/prisma.service';
+import { getJwtAccessSecret } from '../auth/auth.decorators';
 
 interface AccessJwtPayload {
   sub: string;
@@ -44,10 +45,7 @@ export class RealtimeGateway
         return;
       }
 
-      const secret =
-        process.env.JWT_ACCESS_SECRET?.trim() ||
-        'vintage-aesthetics-dev-access-secret-256bit';
-      const decoded = jwt.verify(token, secret) as AccessJwtPayload;
+      const decoded = jwt.verify(token, getJwtAccessSecret()) as AccessJwtPayload;
 
       const user = await withSystemRls(this.prisma, (tx) =>
         tx.user.findUnique({

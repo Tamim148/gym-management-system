@@ -1,5 +1,3 @@
-'use client';
-
 import {
   AlertTriangle,
   CheckCircle2,
@@ -8,118 +6,66 @@ import {
   ShieldAlert,
   Snowflake,
   Wrench,
+  type LucideIcon,
 } from 'lucide-react';
 import { EntryStatus, EquipmentStatus, PaymentStatus } from '@vintage/shared';
 
-interface EntryStatusBadgeProps {
-  status: EntryStatus;
+type Tone = 'ok' | 'warn' | 'denied' | 'muted';
+
+const TONES: Record<Tone, string> = {
+  ok: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-500',
+  warn: 'border-amber-500/40 bg-amber-500/15 text-amber-500',
+  denied: 'border-access-denied/60 bg-access-denied/15 text-access-denied',
+  muted: 'border-zinc-400/40 bg-zinc-500/15 text-chrome',
+};
+
+interface BadgeSpec {
+  tone: Tone;
+  icon: LucideIcon;
+  label: string;
 }
 
-export function EntryStatusBadge({ status }: EntryStatusBadgeProps) {
-  switch (status) {
-    case EntryStatus.ALLOWED:
-      return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-xs font-bold tracking-wide text-emerald-500">
-          <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-          Granted
-        </span>
-      );
-    case EntryStatus.MANUAL_OVERRIDE:
-      return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-bold tracking-wide text-amber-500">
-          <ShieldAlert className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-          Manual Override
-        </span>
-      );
-    case EntryStatus.DENIED_FROZEN:
-      return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF2A3B]/60 bg-[#FF2A3B]/15 px-2.5 py-1 text-xs font-bold tracking-wide text-[#FF2A3B]">
-          <Lock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-          Denied: Frozen
-        </span>
-      );
-    case EntryStatus.DENIED_EXPIRED:
-      return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF2A3B]/60 bg-[#FF2A3B]/15 px-2.5 py-1 text-xs font-bold tracking-wide text-[#FF2A3B]">
-          <Lock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-          Denied: Expired
-        </span>
-      );
-    case EntryStatus.DENIED_WRONG_BRANCH:
-      return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF2A3B]/60 bg-[#FF2A3B]/15 px-2.5 py-1 text-xs font-bold tracking-wide text-[#FF2A3B]">
-          <Lock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-          Denied: Wrong Branch
-        </span>
-      );
-    case EntryStatus.DENIED_UNPAID:
-    default:
-      return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF2A3B]/60 bg-[#FF2A3B]/15 px-2.5 py-1 text-xs font-bold tracking-wide text-[#FF2A3B]">
-          <Lock className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-          Denied: Unpaid Dues
-        </span>
-      );
-  }
+// Status is never colour-only: every badge pairs its tone with an icon and a label.
+function Badge({ tone, icon: Icon, label }: BadgeSpec) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold tracking-wide ${TONES[tone]}`}
+    >
+      <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
+const ENTRY: Record<EntryStatus, BadgeSpec> = {
+  [EntryStatus.ALLOWED]: { tone: 'ok', icon: CheckCircle2, label: 'Granted' },
+  [EntryStatus.MANUAL_OVERRIDE]: { tone: 'warn', icon: ShieldAlert, label: 'Manual Override' },
+  [EntryStatus.DENIED_FROZEN]: { tone: 'denied', icon: Lock, label: 'Denied: Frozen' },
+  [EntryStatus.DENIED_EXPIRED]: { tone: 'denied', icon: Lock, label: 'Denied: Expired' },
+  [EntryStatus.DENIED_WRONG_BRANCH]: { tone: 'denied', icon: Lock, label: 'Denied: Wrong Branch' },
+  [EntryStatus.DENIED_UNPAID]: { tone: 'denied', icon: Lock, label: 'Denied: Unpaid Dues' },
+};
+
+const PAYMENT: Partial<Record<PaymentStatus, BadgeSpec>> = {
+  [PaymentStatus.PAID]: { tone: 'ok', icon: CheckCircle2, label: 'Paid' },
+  [PaymentStatus.PARTIAL]: { tone: 'warn', icon: Clock, label: 'Partial' },
+  [PaymentStatus.FROZEN]: { tone: 'muted', icon: Snowflake, label: 'Frozen' },
+};
+
+const EQUIPMENT: Record<EquipmentStatus, BadgeSpec> = {
+  [EquipmentStatus.OPERATIONAL]: { tone: 'ok', icon: CheckCircle2, label: 'Operational' },
+  [EquipmentStatus.UNDER_MAINTENANCE]: { tone: 'warn', icon: Wrench, label: 'Maintenance' },
+  [EquipmentStatus.OUT_OF_ORDER]: { tone: 'denied', icon: AlertTriangle, label: 'Out of Order' },
+};
+
+export function EntryStatusBadge({ status }: { status: EntryStatus }) {
+  return <Badge {...(ENTRY[status] ?? ENTRY[EntryStatus.DENIED_UNPAID])} />;
 }
 
 export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
-  switch (status) {
-    case PaymentStatus.PAID:
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-500">
-          <CheckCircle2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-          Paid
-        </span>
-      );
-    case PaymentStatus.PARTIAL:
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-500">
-          <Clock className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-          Partial
-        </span>
-      );
-    case PaymentStatus.FROZEN:
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-zinc-400/40 bg-zinc-500/15 px-2.5 py-0.5 text-xs font-semibold text-zinc-300">
-          <Snowflake className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-          Frozen
-        </span>
-      );
-    case PaymentStatus.OVERDUE:
-    default:
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#FF2A3B]/50 bg-[#FF2A3B]/15 px-2.5 py-0.5 text-xs font-semibold text-[#FF2A3B]">
-          <AlertTriangle className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-          {status}
-        </span>
-      );
-  }
+  return <Badge {...(PAYMENT[status] ?? { tone: 'denied', icon: AlertTriangle, label: status })} />;
 }
 
 export function EquipmentStatusBadge({ status }: { status: EquipmentStatus }) {
-  switch (status) {
-    case EquipmentStatus.OPERATIONAL:
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-500">
-          <CheckCircle2 className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-          Operational
-        </span>
-      );
-    case EquipmentStatus.UNDER_MAINTENANCE:
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold text-amber-500">
-          <Wrench className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-          Maintenance
-        </span>
-      );
-    case EquipmentStatus.OUT_OF_ORDER:
-    default:
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full border border-[#FF2A3B]/50 bg-[#FF2A3B]/15 px-2.5 py-0.5 text-xs font-semibold text-[#FF2A3B]">
-          <AlertTriangle className="h-3 w-3" strokeWidth={1.75} aria-hidden="true" />
-          Out of Order
-        </span>
-      );
-  }
+  return <Badge {...(EQUIPMENT[status] ?? EQUIPMENT[EquipmentStatus.OUT_OF_ORDER])} />;
 }

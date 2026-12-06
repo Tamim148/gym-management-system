@@ -21,6 +21,8 @@
   --font-display: var(--font-barlow-condensed), "Oswald", sans-serif;
   --font-sans: var(--font-plus-jakarta), var(--font-noto-bengali), "Inter", sans-serif;
 
+  /* Motion: ease-out for UI feedback (press, hover, popovers), expo for entrances and reveals. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -117,13 +119,96 @@ a {
   }
 }
 
+/* Film grain over photos. Also hides upscaling while the source images are small. */
+.va-grain {
+  position: relative;
+  isolation: isolate;
+}
+.va-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Hero entrance: one staggered rise on load. Set --i on each element for its place in the sequence. */
+@keyframes va-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes va-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes va-unveil {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.va-rise {
+  animation: va-rise 600ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.va-unveil {
+  animation: va-unveil 1000ms var(--ease-out-expo) 150ms both;
+}
+
+/* Scroll reveal: StorefrontClient sets data-motion on <html> and data-in when an element enters view.
+   Without JS nothing is hidden. */
+[data-reveal] {
+  transition:
+    opacity 700ms var(--ease-out-expo),
+    transform 700ms var(--ease-out-expo);
+}
+:root[data-motion] [data-reveal]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+/* FAQ answers expand smoothly where the browser supports animating to height: auto (Chromium 131+). */
+:root {
+  interpolate-size: allow-keywords;
+}
+.va-faq::details-content {
+  block-size: 0;
+  overflow: clip;
+  transition:
+    block-size 280ms var(--ease-out),
+    content-visibility 280ms allow-discrete;
+}
+.va-faq[open]::details-content {
+  block-size: auto;
+}
+
+/* Reduced motion keeps fades and colour changes and removes movement. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .va-rise {
+    animation-name: va-fade;
+  }
+  .va-unveil {
+    animation: none;
+  }
+  [data-reveal],
+  :root[data-motion] [data-reveal]:not([data-in]) {
+    transform: none !important;
+  }
+  .animate-ping,
+  .animate-pulse {
+    animation: none !important;
   }
 }

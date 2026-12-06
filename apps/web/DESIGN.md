@@ -24,7 +24,7 @@ colors:
 typography:
   display:
     fontFamily: "Barlow Condensed, Oswald, sans-serif"
-    fontSize: "4.5rem"
+    fontSize: "6.5rem"
     fontWeight: 800
     lineHeight: 0.9
   headline:
@@ -112,7 +112,20 @@ Neutral tokens are roles, not fixed colours. `[data-theme='light']` flips them; 
 
 ## Elevation & Depth
 
-The system is flat with tonal layering: ground, then `iron` surface, then `steel` hairline. Shadows appear only on floating elements (toast, modal, the member Pass button, the QR card). Photos get a black-to-transparent gradient so overlaid text stays legible.
+The system is flat with tonal layering: ground, then `iron` surface, then `steel` hairline. Shadows appear on floating elements (toast, modal, the member Pass button, the QR card) and as the hover state of the primary button: a soft crimson shadow under a 1px lift. That is the only coloured shadow. Photos get a black-to-transparent gradient so overlaid text stays legible, plus `.va-grain` film grain.
+
+## Motion
+
+Two curves, both in `@theme`: `ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`) for feedback and `ease-out-expo` (`cubic-bezier(0.16, 1, 0.3, 1)`) for entrances and reveals.
+
+- **Press:** every `Button` scales to 0.97 over 150ms (`motion-safe:` only).
+- **Hover:** Tailwind v4 applies `hover:` only on devices that can hover. Primary lifts 1px and gains its crimson shadow, and `CtaArrow` slides in on the main calls to action (it shows statically on touch screens). Secondary buttons get a faint tint.
+- **Storefront load:** one sequence. `.va-rise` with `--i` staggers the hero by 70ms, the hero photo unveils with a clip-path, and the crowd bars fill last.
+- **Scroll:** containers marked `data-reveal` fade up once (StorefrontClient owns the observer). Never put `data-reveal` on items that remount when data loads.
+- **Club panels:** the hovered or focused club widens (flex-grow 1 → 1.6) and its photo goes from dark to colour.
+- **Modal and toast:** enter with `starting:` (`@starting-style`): modal fades and scales from 0.96, toast rises 16px. Exits are instant because modals unmount on close.
+- **Reduced motion:** movement is removed; fades and colour changes stay.
+- **Never animate:** keyboard actions, tab switches in the portals, or anything staff repeat all day.
 
 ## Shapes
 
@@ -120,7 +133,7 @@ Inputs and buttons use 12px radii (`rounded-xl`); cards and modals use 16px (`ro
 
 ## Components
 
-- **Button** (`components/ui/Button.tsx`): `buttonClass(variant, size, extra)` or `<Button>`. Variants: primary, secondary, ghost, success, warn. Sizes: sm, md, lg.
+- **Button** (`components/ui/Button.tsx`): `buttonClass(variant, size, extra)` or `<Button>`. Variants: primary, secondary, ghost, success, warn. Sizes: sm, md, lg. `CtaArrow` goes inside a primary call to action whose class includes `group`.
 - **Card** (`.va-card`): iron surface, steel border, 16px radius.
 - **Field** (`.va-field`, `.va-label`): 48px tall, obsidian fill, crimson border on focus.
 - **Modal** (`components/ui/Modal.tsx`): mount it only while open, so each opening starts with a fresh form. The close target is 48px.
@@ -137,7 +150,7 @@ Inputs and buttons use 12px radii (`rounded-xl`); cards and modals use 16px (`ro
 - Use real club photos. Keep branch, coach and price facts as PRODUCT.md lists them.
 
 **Don't**
-- Don't add a second accent colour, gradient text, or glow effects.
+- Don't add a second accent colour or gradient text. No glows beyond the primary button's hover shadow.
 - Don't put eyebrow or kicker labels above headings, number the sections, or put one-sided border bars on rounded cards.
 - Don't invent testimonials, member counts or awards.
 - Don't put `text-chalk` on crimson or oxblood fills.

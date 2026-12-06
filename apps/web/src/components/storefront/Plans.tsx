@@ -9,21 +9,21 @@ export function Plans({ plans }: { plans: MembershipPlanItem[] }) {
   return (
     <section id="memberships" className="scroll-mt-20 bg-black py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
-        <div className="max-w-2xl">
+        <div data-reveal className="max-w-2xl">
           <h2 className="font-display text-5xl leading-[0.95] font-extrabold tracking-[-0.02em] text-chalk uppercase md:text-6xl">
             Pick your plan
           </h2>
           <p className="mt-4 text-lg text-silver">Prices in BDT. Pay with {PAYMENT_METHODS}.</p>
         </div>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div data-reveal className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {plans.map((plan) => {
             const featured = plan.roamingEnabled;
             return (
               <div
                 key={plan.id}
                 className={`flex flex-col rounded-2xl border p-6 ${
-                  featured ? 'border-crimson bg-oxblood-deep/40' : 'border-steel bg-iron'
+                  featured ? 'border-crimson bg-oxblood-deep/40' : 'border-steel bg-iron transition-colors duration-200 hover:border-chrome/60'
                 }`}
               >
                 <h3 className="font-display text-2xl leading-tight font-extrabold text-chalk uppercase">

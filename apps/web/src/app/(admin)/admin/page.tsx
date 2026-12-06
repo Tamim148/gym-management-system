@@ -33,9 +33,33 @@ const SECTIONS = [
   { href: '#security', label: 'Flags & audit' },
 ];
 
+const SECTION_IDS = SECTIONS.map((s) => s.href.slice(1));
+
+/** Id of the section sitting just under the sticky tab bar, so its tab can show as current. */
+function useCurrentSection(ready: boolean) {
+  const [current, setCurrent] = useState(SECTION_IDS[0]);
+  useEffect(() => {
+    if (!ready) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const hit = entries.find((e) => e.isIntersecting);
+        if (hit) setCurrent(hit.target.id);
+      },
+      { rootMargin: '-140px 0px -65% 0px' },
+    );
+    for (const id of SECTION_IDS) {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, [ready]);
+  return current;
+}
+
 export default function AdminPage() {
   const user = useRequireRole(ADMIN_ROLES, '/desk');
   const [loading, setLoading] = useState(true);
+  const currentSection = useCurrentSection(!loading);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [selectedBranchId, setSelectedBranchId] = useState('');
   const [branches, setBranches] = useState<BranchItem[]>([]);
@@ -116,7 +140,12 @@ export default function AdminPage() {
       <div className="space-y-6 pb-20 md:pb-6">
         <nav aria-label="Sections" className="va-card sticky top-[73px] z-10 flex gap-1 overflow-x-auto px-2 py-2 text-xs font-bold text-chrome">
           {SECTIONS.map((s) => (
-            <a key={s.href} href={s.href} className="flex min-h-10 shrink-0 items-center rounded-lg px-3 transition-colors hover:bg-obsidian hover:text-chalk">
+            <a
+              key={s.href}
+              href={s.href}
+              aria-current={currentSection === s.href.slice(1) ? 'location' : undefined}
+              className="flex min-h-10 shrink-0 items-center rounded-lg px-3 transition-colors hover:bg-obsidian hover:text-chalk aria-[current]:bg-crimson aria-[current]:text-white"
+            >
               {s.label}
             </a>
           ))}

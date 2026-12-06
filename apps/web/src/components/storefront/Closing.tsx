@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { CtaArrow } from '@/components/ui/Button';
 import { BrandCrest } from '@/components/ui/BrandCrest';
 import type { BranchItem } from '@/lib/types';
 import { VALUE_POINTS } from './content';
@@ -6,7 +7,7 @@ import { VALUE_POINTS } from './content';
 export function ClosingCta() {
   return (
     <section className="bg-crimson text-white">
-      <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 py-16 md:flex-row md:items-end md:px-6 md:py-20">
+      <div data-reveal className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-4 py-16 md:flex-row md:items-end md:px-6 md:py-20">
         <h2 className="font-display text-6xl leading-[0.88] font-extrabold tracking-[-0.02em] uppercase md:text-8xl">
           Ready to
           <br />
@@ -15,13 +16,14 @@ export function ClosingCta() {
         <div className="flex flex-wrap gap-3">
           <Link
             href="/onboard"
-            className="inline-flex min-h-[52px] items-center rounded-xl bg-black px-8 text-base font-bold tracking-wider text-white uppercase transition-colors hover:bg-zinc-900"
+            className="group inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-black px-8 text-base font-bold tracking-wider text-white uppercase transition-[background-color,translate,scale,box-shadow] duration-150 ease-out hover:bg-zinc-900 hover:shadow-[0_14px_28px_-14px_rgb(0_0_0/0.8)] motion-safe:hover:-translate-y-px motion-safe:active:scale-[0.97]"
           >
             Become a member
+            <CtaArrow />
           </Link>
           <a
             href="#locations"
-            className="inline-flex min-h-[52px] items-center rounded-xl border-2 border-white/70 px-8 text-base font-bold tracking-wider text-white uppercase transition-colors hover:bg-white/10"
+            className="inline-flex min-h-[52px] items-center rounded-xl border-2 border-white/70 px-8 text-base font-bold tracking-wider text-white uppercase transition-[background-color,scale] duration-150 ease-out hover:bg-white/10 motion-safe:active:scale-[0.97]"
           >
             Find a club
           </a>

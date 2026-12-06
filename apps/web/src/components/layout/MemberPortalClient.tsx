@@ -92,7 +92,7 @@ export function MemberPortalClient({ initialTab = 'home' }: { initialTab?: Membe
   const logout = () => void logoutAndWipe().then(() => router.push('/login'));
 
   return (
-    <div className="min-h-screen bg-obsidian pb-28 text-chalk">
+    <div className="min-h-screen bg-obsidian pb-44 text-chalk md:pb-28">
       {!online || data.branches.some((b) => !b.edgeNodeOnline) ? (
         <p role="alert" className="flex items-center justify-center gap-2 bg-amber-500 px-3 py-2 text-xs font-bold text-zinc-950 uppercase">
           <WifiOff className="h-4 w-4" aria-hidden="true" />
@@ -154,12 +154,12 @@ export function MemberPortalClient({ initialTab = 'home' }: { initialTab?: Membe
                 type="button"
                 onClick={() => switchTab(id)}
                 aria-current={active ? 'page' : undefined}
-                className={`mx-auto -mt-5 flex h-14 w-14 flex-col items-center justify-center rounded-2xl border-2 text-white shadow-[0_8px_24px_rgba(0,0,0,0.5)] transition-transform ${
-                  active ? 'scale-105 border-white bg-crimson' : 'border-silver/40 bg-oxblood hover:bg-crimson'
+                className={`mx-auto -mt-5 flex h-14 w-14 flex-col items-center justify-center rounded-2xl border-2 text-white shadow-[0_8px_24px_rgba(0,0,0,0.5)] transition-[background-color,scale] duration-150 ease-out motion-safe:active:scale-95 ${
+                  active ? 'border-white bg-crimson' : 'border-silver/40 bg-oxblood hover:bg-crimson'
                 }`}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />
-                <span className="mt-0.5 text-[10px] font-extrabold uppercase">{label}</span>
+                <span className="mt-0.5 text-xs font-extrabold uppercase">{label}</span>
               </button>
             ) : (
               <button

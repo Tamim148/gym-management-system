@@ -60,7 +60,7 @@ export function FreePass({ branches }: { branches: BranchItem[] }) {
 
   return (
     <section id="free-pass" className="scroll-mt-20 border-t border-steel bg-iron py-20 md:py-28">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 md:grid-cols-12 md:px-6">
+      <div data-reveal className="mx-auto grid max-w-7xl gap-12 px-4 md:grid-cols-12 md:px-6">
         <div className="md:col-span-5">
           <h2 className="font-display text-5xl leading-[0.95] font-extrabold tracking-[-0.02em] text-chalk uppercase md:text-6xl">
             Try a day free

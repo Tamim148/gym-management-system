@@ -834,7 +834,7 @@ export default function HardwareSimulatorPage() {
                           {card.uid}
                         </span>
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badgeTone}`}
+                          className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${badgeTone}`}
                         >
                           {card.tag}
                         </span>
@@ -1129,7 +1129,7 @@ export default function HardwareSimulatorPage() {
                       />
                     </div>
                     <div>
-                      <p className="font-mono text-[10px] text-chrome">
+                      <p className="font-mono text-xs text-chrome">
                         {locker.hardwareRelayId}
                       </p>
                       <p className="mt-0.5 text-xs font-semibold text-silver">

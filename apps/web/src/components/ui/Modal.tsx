@@ -39,14 +39,14 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 transition-opacity duration-200 ease-out starting:opacity-0"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
       <div
-        className={`w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-2xl border border-steel bg-iron text-chalk shadow-[0_24px_64px_rgba(0,0,0,0.5)]`}
+        className={`w-full ${maxWidthClass} max-h-[90vh] overflow-y-auto rounded-2xl border border-steel bg-iron text-chalk shadow-[0_24px_64px_rgba(0,0,0,0.5)] transition-[opacity,scale] duration-200 ease-out starting:opacity-0 motion-safe:starting:scale-[0.96]`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-steel px-5 py-4">

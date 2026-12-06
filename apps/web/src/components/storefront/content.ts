@@ -15,19 +15,11 @@ export const VALUE_POINTS = [
   'Coached floors',
 ] as const;
 
+// Portrait photos for the tall club panels. Which club each was shot at is unconfirmed, so alt text stays generic.
 export const BRANCH_IMAGES: Record<string, { src: string; alt: string }> = {
-  [BRANCH_CODES.GULSHAN]: {
-    src: '/images/power-rack-detail.jpg',
-    alt: 'Matte-black and crimson power rack at Gulshan-1',
-  },
-  [BRANCH_CODES.DHANMONDI]: {
-    src: '/images/red-led-rack.jpg',
-    alt: 'Crimson LED mirror and squat racks at Dhanmondi',
-  },
-  [BRANCH_CODES.UTTARA]: {
-    src: '/images/strength-station.jpg',
-    alt: 'Pull-up tower and strength zone at Uttara Sector-7',
-  },
+  [BRANCH_CODES.GULSHAN]: { src: '/images/power-rack-detail.jpg', alt: 'Matte-black and crimson power rack' },
+  [BRANCH_CODES.DHANMONDI]: { src: '/images/hero-floor.jpg', alt: 'Training floor with racks and benches' },
+  [BRANCH_CODES.UTTARA]: { src: '/images/strength-station.jpg', alt: 'Pull-up tower and strength zone' },
 };
 
 export const DEFAULT_STAFFED_HOURS = '06:00 AM – 11:00 PM (24/7 Member RFID)';

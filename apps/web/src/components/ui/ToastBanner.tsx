@@ -34,7 +34,7 @@ export function ToastBanner({
     <div
       role="status"
       data-theme="dark"
-      className={`fixed right-4 bottom-24 z-50 flex max-w-md items-center gap-3 rounded-xl border bg-iron px-4 py-3 text-sm shadow-2xl md:bottom-6 ${styles}`}
+      className={`fixed right-4 bottom-24 z-50 flex max-w-md items-center gap-3 rounded-xl border bg-iron px-4 py-3 text-sm shadow-2xl transition-[opacity,translate] duration-400 ease starting:opacity-0 motion-safe:starting:translate-y-4 md:bottom-6 ${styles}`}
     >
       <Icon className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <p className="flex-1 font-medium">{toast.message}</p>

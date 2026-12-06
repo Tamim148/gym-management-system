@@ -288,7 +288,7 @@ export function MockCheckoutModal({
                   key={code}
                   type="button"
                   onClick={() => setPromoCode(code)}
-                  className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-500 hover:bg-amber-500/20"
+                  className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-bold text-amber-500 hover:bg-amber-500/20"
                 >
                   Apply {code}
                 </button>

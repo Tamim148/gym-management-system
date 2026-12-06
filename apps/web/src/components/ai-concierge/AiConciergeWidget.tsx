@@ -47,6 +47,8 @@ function isAllowedNavRoute(route: unknown): route is AllowedAiNavRoute {
   );
 }
 
+const STAFF_ROUTES = ['/desk', '/admin', '/trainer', '/simulator', '/dev-inbox'];
+
 export function AiConciergeWidget() {
   const router = useRouter();
   const pathname = usePathname();
@@ -237,6 +239,9 @@ export function AiConciergeWidget() {
     void sendPrompt(input);
   }
 
+  // Staff and dev screens have their own tools; the member concierge only covers their content there.
+  if (STAFF_ROUTES.some((r) => pathname?.startsWith(r))) return null;
+
   const isMemberRoute = pathname?.startsWith('/member');
   const positionClass = isMemberRoute
     ? 'bottom-24 right-4 md:bottom-6 md:right-6'
@@ -263,7 +268,7 @@ export function AiConciergeWidget() {
                   <h2 className="font-display text-lg font-bold uppercase tracking-wide text-chalk">
                     Iron Concierge
                   </h2>
-                  <p className="text-[11px] text-silver">
+                  <p className="text-xs text-silver">
                     Policy &amp; 1-Tap Booking Assistant
                   </p>
                 </div>
@@ -287,7 +292,7 @@ export function AiConciergeWidget() {
                 type="button"
                 onClick={() => void sendPrompt(q)}
                 disabled={loading}
-                className="shrink-0 rounded-full border border-steel bg-iron px-2.5 py-1 text-[11px] text-silver transition hover:border-crimson hover:text-chalk disabled:opacity-50"
+                className="shrink-0 rounded-full border border-steel bg-iron px-2.5 py-1 text-xs text-silver transition hover:border-crimson hover:text-chalk disabled:opacity-50"
               >
                 {q}
               </button>
@@ -327,7 +332,7 @@ export function AiConciergeWidget() {
                         {msg.citations.map((cite) => (
                           <span
                             key={cite}
-                            className="rounded border border-steel bg-iron px-1.5 py-0.5 text-[10px] text-chrome"
+                            className="rounded border border-steel bg-iron px-1.5 py-0.5 text-xs text-chrome"
                           >
                             {cite}
                           </span>
@@ -358,7 +363,7 @@ export function AiConciergeWidget() {
                     {/* 1-Tap Confirmation Card for Write Intents */}
                     {msg.action?.type === 'CONFIRM_WRITE' && (
                       <div className="mt-2.5 rounded-lg border border-access-warn/50 bg-access-warn/10 p-2.5">
-                        <p className="text-[11px] font-semibold text-access-warn">
+                        <p className="text-xs font-semibold text-access-warn">
                           1-Tap Action Confirmation
                         </p>
                         <p className="mt-0.5 text-xs text-chalk">
@@ -431,7 +436,7 @@ export function AiConciergeWidget() {
                 <Send className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
-            <div className="mt-1 flex items-center justify-between text-[10px] text-chrome">
+            <div className="mt-1 flex items-center justify-between text-xs text-chrome">
               <span>Gemini / Local Mock Concierge</span>
               <span>{input.length}/500</span>
             </div>

@@ -19,16 +19,14 @@ export function Training() {
       {BLOCKS.map((block, i) => (
         <div
           key={block.title}
-          className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:gap-16 md:px-6 md:py-24"
+          data-reveal
+          className={`mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:gap-16 md:px-6 md:py-24 ${
+            i % 2 ? 'md:grid-cols-[1fr_minmax(0,22rem)]' : 'md:grid-cols-[minmax(0,22rem)_1fr]'
+          }`}
         >
-          <div className={`relative aspect-4/3 overflow-hidden rounded-2xl ${i % 2 ? 'md:order-2' : ''}`}>
-            <Image
-              src={block.image.src}
-              alt={block.image.alt}
-              fill
-              sizes="(min-width: 768px) 50vw, 100vw"
-              className="object-cover"
-            />
+          {/* shortcut: 22rem cap keeps the 172px source photos at ~2x; give them a column of their own once originals arrive. */}
+          <div className={`va-grain relative aspect-4/3 w-full max-w-[22rem] overflow-hidden rounded-2xl border border-white/10 ${i % 2 ? 'md:order-2' : ''}`}>
+            <Image src={block.image.src} alt={block.image.alt} fill sizes="352px" className="object-cover" />
           </div>
           <div>
             <h2 className="font-display text-5xl leading-[0.95] font-extrabold tracking-[-0.02em] text-chalk uppercase md:text-6xl">

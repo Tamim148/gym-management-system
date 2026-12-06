@@ -1,62 +1,59 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { buttonClass } from '@/components/ui/Button';
+import { buttonClass, CtaArrow } from '@/components/ui/Button';
 import type { BranchItem } from '@/lib/types';
 import { occupancyPct, VALUE_POINTS } from './content';
 
+// Place in the load sequence (see .va-rise in globals.css).
+const step = (i: number) => ({ '--i': i }) as CSSProperties;
+
 export function Hero({ branches, live }: { branches: BranchItem[]; live: boolean }) {
-  // Bars start empty and fill once mounted: the page's one entrance moment.
+  // Bars fill once the headline has risen, so the eye lands on them last.
   const [filled, setFilled] = useState(false);
   useEffect(() => {
-    const id = requestAnimationFrame(() => setFilled(true));
-    return () => cancelAnimationFrame(id);
+    const id = window.setTimeout(() => setFilled(true), 550);
+    return () => window.clearTimeout(id);
   }, []);
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-4.5rem)] flex-col overflow-hidden bg-black">
-      <Image
-        src="/images/hero-floor.jpg"
-        alt=""
-        fill
-        priority
-        sizes="100vw"
-        className="-z-10 object-cover object-center"
-      />
-      <div className="absolute inset-0 -z-10 bg-linear-to-r from-black via-black/80 to-black/20" />
-      <div className="absolute inset-0 -z-10 bg-linear-to-t from-black via-black/10 to-transparent" />
-
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-4 py-16 md:px-6">
-        <h1 className="max-w-4xl font-display text-6xl leading-[0.88] font-extrabold tracking-[-0.02em] text-balance text-chalk uppercase sm:text-7xl lg:text-[7rem]">
-          Three clubs.
-          <br />
-          <span className="text-crimson">One membership.</span>
-        </h1>
-        <p className="mt-6 max-w-xl text-lg leading-relaxed text-silver">
-          Gulshan-1, Dhanmondi and Uttara. Train any hour with your RFID card or a QR pass on your
-          phone, and the gate checks your membership for you.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/onboard" className={buttonClass('primary', 'lg', 'px-8 text-base')}>
-            Join Now
-          </Link>
-          <a
-            href="#free-pass"
-            className={buttonClass('secondary', 'lg', 'border-white/30 bg-black/40 px-8 text-base')}
-          >
-            Claim a free pass
-          </a>
+    <section className="va-grain relative flex min-h-svh flex-col overflow-hidden bg-black pt-[4.5rem]">
+      <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 px-4 py-14 md:px-6 xl:grid-cols-12">
+        <div className="xl:col-span-7">
+          <h1 className="font-display text-6xl leading-[0.88] font-extrabold tracking-[-0.02em] text-balance text-chalk uppercase sm:text-7xl lg:text-[6.5rem]">
+            <span className="va-rise block" style={step(0)}>Three clubs.</span>
+            <span className="va-rise block text-crimson" style={step(1)}>One membership.</span>
+          </h1>
+          <p className="va-rise mt-6 max-w-xl text-lg leading-relaxed text-silver" style={step(2)}>
+            Gulshan-1, Dhanmondi and Uttara. Train any hour with your RFID card or a QR pass on your
+            phone, and the gate checks your membership for you.
+          </p>
+          <div className="va-rise mt-8 flex flex-wrap gap-3" style={step(3)}>
+            <Link href="/onboard" className={buttonClass('primary', 'lg', 'group px-8 text-base')}>
+              Join Now
+              <CtaArrow />
+            </Link>
+            <a href="#free-pass" className={buttonClass('secondary', 'lg', 'border-white/30 bg-black/40 px-8 text-base')}>
+              Claim a free pass
+            </a>
+          </div>
+          <ul className="va-rise mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-silver" style={step(4)}>
+            {VALUE_POINTS.map((p) => (
+              <li key={p} className="flex items-center gap-2">
+                <span className="h-1.5 w-1.5 rounded-full bg-crimson" aria-hidden="true" />
+                {p}
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-silver">
-          {VALUE_POINTS.map((p) => (
-            <li key={p} className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-crimson" aria-hidden="true" />
-              {p}
-            </li>
-          ))}
-        </ul>
+
+        {/* shortcut: source photos are 172px wide, so the frame stays ~2.4x; go full-bleed once originals arrive. */}
+        <div className="va-unveil va-grain relative hidden aspect-[4/3] w-full max-w-[26rem] justify-self-end overflow-hidden rounded-2xl border border-white/10 xl:col-span-5 xl:block">
+          <Image src="/images/red-led-rack.jpg" alt="Squat racks under red light at a Vintage Aesthetics club" fill priority sizes="416px" className="object-cover" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
+        </div>
       </div>
 
       <div className="border-t border-white/15 bg-black/70">

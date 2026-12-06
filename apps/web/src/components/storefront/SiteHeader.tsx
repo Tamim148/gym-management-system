@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { BrandCrest } from '@/components/ui/BrandCrest';
@@ -9,9 +9,24 @@ import { NAV_LINKS } from './content';
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  // Clear over the hero; turns solid once the page moves so links stay readable over content.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const solid = scrolled || open;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-black">
+    <header
+      className={`fixed inset-x-0 top-0 z-30 border-b transition-[background-color,border-color,backdrop-filter] duration-200 ease-out ${
+        solid ? 'border-white/10 bg-black/85 backdrop-blur-md' : 'border-transparent bg-transparent'
+      }`}
+    >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-6">
         <Link href="/" className="flex items-center gap-3" aria-label="Vintage Aesthetics Gym home">
           <BrandCrest size={42} priority />
@@ -22,7 +37,7 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-7 text-sm font-semibold text-silver lg:flex" aria-label="Main">
           {NAV_LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="transition-colors hover:text-chalk">
+            <a key={l.href} href={l.href} className="relative py-1 transition-colors hover:text-chalk after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-crimson after:transition-transform after:duration-200 after:ease-out hover:after:scale-x-100">
               {l.label}
             </a>
           ))}

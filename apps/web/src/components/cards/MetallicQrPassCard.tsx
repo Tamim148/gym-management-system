@@ -107,20 +107,20 @@ export function MetallicQrPassCard({
       <div className="space-y-4 p-5">
         {/* Card Header */}
         <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-3">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <BrandCrest size={42} alt="Vintage Aesthetics VIP Crest" />
-            <div>
-              <p className="font-display text-lg font-extrabold uppercase tracking-wider text-chalk">
+            <div className="min-w-0">
+              <p className="font-display text-lg leading-tight font-extrabold whitespace-nowrap text-chalk uppercase">
                 Vintage Aesthetics
               </p>
-              <p className="text-[11px] font-semibold text-silver/80">
+              <p className="text-xs font-semibold text-silver">
                 {planName}
               </p>
             </div>
           </div>
 
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold ${
+            className={`inline-flex items-center gap-1.5 shrink-0 rounded-full border px-2.5 py-1 text-xs font-bold whitespace-nowrap ${
               isOfflineCached
                 ? 'border-amber-400/50 bg-amber-500/20 text-amber-300'
                 : 'border-emerald-400/40 bg-emerald-500/15 text-emerald-300'
@@ -161,7 +161,7 @@ export function MetallicQrPassCard({
           </div>
 
           {payload?.token ? (
-            <p className="max-w-full truncate rounded-md border border-white/10 bg-obsidian/70 px-2.5 py-1 font-mono text-[11px] text-silver/90">
+            <p className="max-w-full truncate rounded-md border border-white/10 bg-obsidian/70 px-2.5 py-1 font-mono text-xs text-silver">
               {payload.token}
             </p>
           ) : null}
@@ -178,7 +178,7 @@ export function MetallicQrPassCard({
 
           <div className="flex items-center gap-2">
             <div className="rounded-xl border border-white/15 bg-obsidian/70 px-3 py-1.5 text-center tabular-nums">
-              <p className="text-[10px] font-semibold text-chrome">Rotates In</p>
+              <p className="text-xs font-semibold text-chrome">Rotates in</p>
               <p className="font-display text-lg font-extrabold text-chalk">
                 {secondsLeft}s
               </p>

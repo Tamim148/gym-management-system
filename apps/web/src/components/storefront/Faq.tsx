@@ -5,12 +5,12 @@ export function Faq() {
   return (
     <section id="faq" className="scroll-mt-20 bg-black py-20 md:py-28">
       <div className="mx-auto max-w-3xl px-4 md:px-6">
-        <h2 className="font-display text-5xl leading-[0.95] font-extrabold tracking-[-0.02em] text-chalk uppercase md:text-6xl">
+        <h2 data-reveal className="font-display text-5xl leading-[0.95] font-extrabold tracking-[-0.02em] text-chalk uppercase md:text-6xl">
           Questions
         </h2>
-        <div className="mt-10 divide-y divide-steel border-y border-steel">
+        <div data-reveal className="mt-10 divide-y divide-steel border-y border-steel">
           {FAQS.map((item, i) => (
-            <details key={item.q} className="group py-5" open={i === 0}>
+            <details key={item.q} className="va-faq group py-5" open={i === 0}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold text-chalk [&::-webkit-details-marker]:hidden">
                 {item.q}
                 <ChevronDown

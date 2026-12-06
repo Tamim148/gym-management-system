@@ -224,10 +224,10 @@ export default function DevInboxPage() {
                       </div>
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded bg-oxblood px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                          <span className="rounded bg-oxblood px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-white">
                             {item.channel}
                           </span>
-                          <span className="rounded border border-steel bg-obsidian px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-access-warn">
+                          <span className="rounded border border-steel bg-obsidian px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-access-warn">
                             {item.triggerType}
                           </span>
                           <span className="text-xs text-chrome">

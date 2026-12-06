@@ -2,7 +2,6 @@
 
 import {
   AccessVerifyResult,
-  BRANCH_CODES,
   ManualOverrideSchema,
 } from '@vintage/shared';
 import {
@@ -26,6 +25,9 @@ import {
 import Link from 'next/link';
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { BrandCrest } from '@/components/ui/BrandCrest';
+import { getApiBaseUrl } from '@/lib/api';
+import { FALLBACK_BRANCHES } from '@/lib/fallback-data';
+import type { BranchItem } from '@/lib/types';
 import {
   QueuedOfflineEvent,
   enqueueOfflineEvent,
@@ -33,18 +35,7 @@ import {
   removeOfflineEvents,
 } from './offlineQueue';
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:4000';
-
-interface BranchItem {
-  id: string;
-  name: string;
-  code: string;
-  address?: string;
-  maxOccupancy?: number;
-  currentOccupancy?: number;
-  edgeNodeOnline?: boolean;
-}
+const API_BASE = getApiBaseUrl();
 
 interface LockerItem {
   id: string;
@@ -66,36 +57,6 @@ interface EquipmentLookup {
 }
 
 type SimulatorConsoleTab = 'TURNSTILE' | 'LOCKERS' | 'QR_SCANNER';
-
-const FALLBACK_BRANCHES: BranchItem[] = [
-  {
-    id: '10000000-0000-4000-8000-000000000001',
-    name: 'Gulshan-1 Flagship',
-    code: BRANCH_CODES.GULSHAN,
-    address: 'Road 12, Gulshan-1, Dhaka 1212',
-    maxOccupancy: 80,
-    currentOccupancy: 42,
-    edgeNodeOnline: true,
-  },
-  {
-    id: '10000000-0000-4000-8000-000000000002',
-    name: 'Dhanmondi Iron Club',
-    code: BRANCH_CODES.DHANMONDI,
-    address: 'Satmasjid Road, Dhanmondi 27, Dhaka 1209',
-    maxOccupancy: 70,
-    currentOccupancy: 28,
-    edgeNodeOnline: true,
-  },
-  {
-    id: '10000000-0000-4000-8000-000000000003',
-    name: 'Uttara Sector-7 Studio',
-    code: BRANCH_CODES.UTTARA,
-    address: 'Road 18, Sector 7, Uttara, Dhaka 1230',
-    maxOccupancy: 60,
-    currentOccupancy: 19,
-    edgeNodeOnline: true,
-  },
-];
 
 const SEEDED_CARDS = [
   {

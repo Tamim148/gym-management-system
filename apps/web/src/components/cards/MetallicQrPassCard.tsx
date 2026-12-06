@@ -100,7 +100,7 @@ export function MetallicQrPassCard({
   }, [payload?.expiresAt, loadQrPass]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-silver/35 bg-linear-to-br from-[#1B1B20] via-iron to-oxblood-deep text-chalk shadow-2xl">
+    <div data-theme="dark" className="relative overflow-hidden rounded-2xl border border-silver/35 bg-linear-to-br from-steel via-iron to-oxblood-deep text-chalk shadow-2xl">
       {/* 1px Crimson LED Strip */}
       <div className="va-led-rule w-full" />
 

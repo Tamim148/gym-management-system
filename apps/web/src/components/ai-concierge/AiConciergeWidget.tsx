@@ -243,7 +243,7 @@ export function AiConciergeWidget() {
     : 'bottom-4 right-4 md:bottom-6 md:right-6';
 
   return (
-    <div className={`fixed z-40 flex flex-col items-end gap-3 ${positionClass}`}>
+    <div data-theme="dark" className={`fixed z-40 flex flex-col items-end gap-3 ${positionClass}`}>
       {isOpen && (
         <section
           role="dialog"
@@ -308,7 +308,7 @@ export function AiConciergeWidget() {
                   <div
                     className={`max-w-[88%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed ${
                       isUser
-                        ? 'bg-crimson text-chalk'
+                        ? 'bg-crimson text-white'
                         : isSecurityRefusal
                           ? 'border border-access-denied/60 bg-access-denied/10 text-chalk'
                           : 'border border-steel bg-obsidian text-silver'
@@ -377,7 +377,7 @@ export function AiConciergeWidget() {
                               msg.action &&
                               void handleConfirmWrite(msg.id, msg.action)
                             }
-                            className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-crimson px-3 py-2 text-xs font-bold uppercase tracking-wide text-chalk transition hover:bg-crimson-hover disabled:opacity-60"
+                            className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-crimson px-3 py-2 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-crimson-hover disabled:opacity-60"
                           >
                             {confirmingId === msg.id ? (
                               <>
@@ -426,7 +426,7 @@ export function AiConciergeWidget() {
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label="Send message"
-                className="flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-crimson text-chalk transition hover:bg-crimson-hover disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-[42px] w-[42px] items-center justify-center rounded-xl bg-crimson text-white transition hover:bg-crimson-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-4 w-4" strokeWidth={1.75} />
               </button>

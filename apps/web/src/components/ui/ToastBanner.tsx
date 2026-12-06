@@ -18,10 +18,10 @@ export function ToastBanner({
 
   const styles =
     toast.type === 'success'
-      ? 'border-emerald-500/50 bg-[#0D1E17] text-emerald-200'
+      ? 'border-emerald-500/50 text-emerald-200'
       : toast.type === 'error'
-        ? 'border-[#FF2A3B]/60 bg-[#220B0E] text-red-100'
-        : 'border-amber-500/50 bg-[#21180A] text-amber-100';
+        ? 'border-access-denied/60 text-red-100'
+        : 'border-amber-500/50 text-amber-100';
 
   const Icon =
     toast.type === 'success'
@@ -33,7 +33,8 @@ export function ToastBanner({
   return (
     <div
       role="status"
-      className={`fixed right-4 bottom-24 z-50 flex max-w-md items-center gap-3 rounded-xl border px-4 py-3 text-sm shadow-2xl md:bottom-6 ${styles}`}
+      data-theme="dark"
+      className={`fixed right-4 bottom-24 z-50 flex max-w-md items-center gap-3 rounded-xl border bg-iron px-4 py-3 text-sm shadow-2xl md:bottom-6 ${styles}`}
     >
       <Icon className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
       <p className="flex-1 font-medium">{toast.message}</p>

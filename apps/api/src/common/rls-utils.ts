@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { RequestAuthContext, UserRole } from '@vintage/shared';
-import { withRlsContext } from '../prisma/rls.helper';
+import { applyRlsConfig, isPostgres, withRlsContext } from '../prisma/rls.helper';
 
 export const SYSTEM_RLS_CONTEXT: RequestAuthContext = {
   userId: '00000000-0000-0000-0000-000000000000',
@@ -30,12 +30,9 @@ export function withTxRls<T>(
   work: (tx: PrismaClient) => Promise<T>,
   ctx: RequestAuthContext = SYSTEM_RLS_CONTEXT,
 ): Promise<T> {
-  const isPostgres = process.env.DATABASE_URL?.startsWith('postgres');
   return prisma.$transaction(async (tx) => {
-    if (isPostgres) {
-      await tx.$executeRaw`SELECT set_config('app.current_user_id', ${ctx.userId}, true)`;
-      await tx.$executeRaw`SELECT set_config('app.current_role', ${ctx.role}, true)`;
-      await tx.$executeRaw`SELECT set_config('app.current_branch_id', ${ctx.branchId}, true)`;
+    if (isPostgres()) {
+      await applyRlsConfig(tx, ctx);
     }
     return work(tx as unknown as PrismaClient);
   });

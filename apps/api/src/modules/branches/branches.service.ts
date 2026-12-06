@@ -1,5 +1,4 @@
 import {
-  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -10,6 +9,7 @@ import {
   UserStatus,
 } from '@vintage/shared';
 import { withSystemRls } from '../../common/rls-utils';
+import { assertSameBranch } from '../../common/branch-scope';
 import { PrismaService } from '../../prisma/prisma.service';
 
 const STAFFED_HOURS = '06:00 AM – 11:00 PM (24/7 Member RFID)';
@@ -106,9 +106,7 @@ export class BranchesService {
     edgeNodeOnline: boolean,
     actor: RequestAuthContext,
   ) {
-    if (actor.role !== UserRole.SUPER_ADMIN && actor.branchId !== branchId) {
-      throw new ForbiddenException('Cross-branch edge control forbidden');
-    }
+    assertSameBranch(actor, branchId, 'Cross-branch edge control forbidden');
 
     const existing = await this.prisma.branch.findUnique({
       where: { id: branchId },

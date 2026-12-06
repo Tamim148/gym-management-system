@@ -2,7 +2,6 @@ import * as crypto from 'crypto';
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   Inject,
   Injectable,
   Logger,
@@ -29,6 +28,7 @@ import {
 } from '@vintage/shared';
 import { CryptoService } from '../../common/crypto.service';
 import { SYSTEM_RLS_CONTEXT, withSystemRls, withTxRls } from '../../common/rls-utils';
+import { assertSameBranch, resolveBranchFilter } from '../../common/branch-scope';
 import { PrismaService } from '../../prisma/prisma.service';
 import { withRlsContext } from '../../prisma/rls.helper';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -348,12 +348,7 @@ export class AccessService {
   }
 
   async manualOverride(actor: RequestAuthContext, dto: ManualOverrideDto) {
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      actor.branchId !== dto.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch manual override forbidden');
-    }
+    assertSameBranch(actor, dto.branchId, 'Cross-branch manual override forbidden');
 
     const member = await withSystemRls(this.prisma, (tx) =>
       tx.user.findUnique({
@@ -475,12 +470,7 @@ export class AccessService {
       throw new NotFoundException('Member not found');
     }
 
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      actor.branchId !== member.homeBranchId
-    ) {
-      throw new ForbiddenException('Cross-branch card replacement forbidden');
-    }
+    assertSameBranch(actor, member.homeBranchId, 'Cross-branch card replacement forbidden');
 
     const newUid = dto.newCardUid.trim();
 
@@ -551,12 +541,7 @@ export class AccessService {
   }
 
   async offlineSync(actor: RequestAuthContext, dto: OfflineSyncBatchDto) {
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      actor.branchId !== dto.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch offline sync forbidden');
-    }
+    assertSameBranch(actor, dto.branchId, 'Cross-branch offline sync forbidden');
 
     let processed = 0;
     let skipped = 0;
@@ -643,16 +628,11 @@ export class AccessService {
   }
 
   async getRecentLogs(actor: RequestAuthContext, branchId?: string) {
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      branchId &&
-      branchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch attendance logs forbidden');
-    }
-
-    const effectiveBranchId =
-      actor.role === UserRole.SUPER_ADMIN ? branchId : actor.branchId;
+    const effectiveBranchId = resolveBranchFilter(
+      actor,
+      branchId,
+      'Cross-branch attendance logs forbidden',
+    );
 
     const logs = await withRlsContext(this.prisma, actor, (tx) =>
       tx.attendanceLog.findMany({

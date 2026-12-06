@@ -10,7 +10,7 @@ import { Request } from 'express';
 import * as jwt from 'jsonwebtoken';
 import { withSystemRls } from '../../common/rls-utils';
 import { PrismaService } from '../../prisma/prisma.service';
-import { IS_PUBLIC_KEY } from './auth.decorators';
+import { getJwtAccessSecret, IS_PUBLIC_KEY } from './auth.decorators';
 
 interface JwtPayload {
   sub: string;
@@ -52,12 +52,8 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Authentication required');
     }
 
-    const secret =
-      process.env.JWT_ACCESS_SECRET?.trim() ||
-      'vintage-aesthetics-dev-access-secret-256bit';
-
     try {
-      const payload = jwt.verify(token, secret) as JwtPayload;
+      const payload = jwt.verify(token, getJwtAccessSecret()) as JwtPayload;
       const user = await withSystemRls(this.prisma, (tx) =>
         tx.user.findUnique({
           where: { id: payload.sub },

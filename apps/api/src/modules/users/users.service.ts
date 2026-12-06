@@ -23,6 +23,7 @@ import {
 import * as bcrypt from 'bcryptjs';
 import { CryptoService } from '../../common/crypto.service';
 import { withSystemRls } from '../../common/rls-utils';
+import { assertSameBranch, resolveBranchFilter } from '../../common/branch-scope';
 import { UploadSanitizerService } from '../../common/upload-sanitizer.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { withRlsContext } from '../../prisma/rls.helper';
@@ -64,18 +65,11 @@ export class UsersService {
     actor: RequestAuthContext,
     filters: { role?: string; search?: string; branchId?: string },
   ) {
-    const targetBranchId =
-      actor.role === UserRole.SUPER_ADMIN
-        ? filters.branchId || undefined
-        : actor.branchId;
-
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      filters.branchId &&
-      filters.branchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch user listing forbidden');
-    }
+    const targetBranchId = resolveBranchFilter(
+      actor,
+      filters.branchId,
+      'Cross-branch user listing forbidden',
+    );
 
     const search = filters.search?.trim();
 
@@ -254,12 +248,7 @@ export class UsersService {
 
   async onboardMember(actor: RequestAuthContext, dto: OnboardMemberDto) {
     const targetBranchId = dto.homeBranchId ?? actor.branchId;
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      targetBranchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cannot onboard member into another branch');
-    }
+    assertSameBranch(actor, targetBranchId, 'Cannot onboard member into another branch');
 
     const branch = await this.prisma.branch.findUnique({
       where: { id: targetBranchId },
@@ -426,12 +415,7 @@ export class UsersService {
       throw new NotFoundException('KYC document not found');
     }
 
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      actor.branchId !== target.homeBranchId
-    ) {
-      throw new ForbiddenException('Cross-branch KYC access forbidden');
-    }
+    assertSameBranch(actor, target.homeBranchId, 'Cross-branch KYC access forbidden');
 
     const absPath = this.uploadSanitizer.resolveSafePath(target.kycDocumentUrl);
     const fileBuf = await fs.readFile(absPath).catch(() => null);

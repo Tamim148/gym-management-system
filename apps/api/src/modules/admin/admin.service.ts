@@ -1,5 +1,4 @@
 import {
-  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -18,6 +17,7 @@ import {
 } from '@vintage/shared';
 import { formatCsvRow } from '../../common/csv-sanitizer';
 import { withSystemRls } from '../../common/rls-utils';
+import { assertSameBranch } from '../../common/branch-scope';
 import { PrismaService } from '../../prisma/prisma.service';
 import { withRlsContext } from '../../prisma/rls.helper';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -183,12 +183,7 @@ export class AdminService {
       throw new NotFoundException('Member not found');
     }
 
-    if (
-      actor.role !== UserRole.SUPER_ADMIN &&
-      member.homeBranchId !== actor.branchId
-    ) {
-      throw new ForbiddenException('Cross-branch churn nudge forbidden');
-    }
+    assertSameBranch(actor, member.homeBranchId, 'Cross-branch churn nudge forbidden');
 
     await this.notifications.sendNotification({
       userId: member.id,

@@ -4,6 +4,15 @@ A simple, plain-language record of every Git push across any branch (newest upda
 
 ---
 
+## 2026-12-08 — Expanded API Test Stories to Full Plan Coverage
+
+- **Branch Pushed:** `pikachu`
+- **What Changed:**
+  - **Expanded QA Blueprint (`tests/api/API_TEST_STORIES.md`):** Audited all 201 baseline API tests against the PRD, TRD, App Flow, RLS matrix, security specs, and bug report. Grew the ASD-STE100 test plan to **302 cases** across **16 main stories** and **42 sub-stories**, mapping 6 existing Jest E2E security/concurrency tests, adding 95 planned cases (including Socket.IO real-time events, scheduled cron jobs, offline chaos, latency SLAs, and remaining code-review bugs), and flagging 45 existing cases for tighter spec assertions.
+- **Status:** QA test-plan documentation only; no application code changed.
+
+---
+
 ## 2026-12-07 — End-to-End API Test Suite, Reports & STE100 Stories
 
 - **Branch Pushed:** `pikachu`

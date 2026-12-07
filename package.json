@@ -25,7 +25,9 @@
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
-    "db:demo": "tsx prisma/seed-demo.ts"
+    "db:demo": "tsx prisma/seed-demo.ts",
+    "db:test-seed": "tsx prisma/seed-test.ts",
+    "test:api": "tsx tests/api/run-api-tests.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.6.0",

@@ -4,6 +4,17 @@ A simple, plain-language record of every Git push across any branch (newest upda
 
 ---
 
+## 2026-12-07 — End-to-End API Test Suite, Reports & STE100 Stories
+
+- **Branch Pushed:** `pikachu`
+- **What Changed:**
+  - **API Test Suite & Seed Data:** Added Bengali test fixtures (`prisma/seed-test.ts`), a 201-case end-to-end API test runner (`tests/api/run-api-tests.ts`), and `db:test-seed` / `test:api` scripts in `package.json`.
+  - **Test Results & QA Docs:** Recorded the 201-case API test run (`173` passing, `0` unexpected failures, `28` confirmed bugs) in `tests/api/results/` and added the test case catalog, test report, and bug report under `docs/testing/`.
+  - **ASD-STE100 Test Stories:** Added `tests/api/API_TEST_STORIES.md` organizing all 201 API tests into 13 main stories and 33 sub-stories in Simplified Technical English.
+- **Status:** Test tooling, seed fixtures, and QA documentation only; no production application code changed.
+
+---
+
 ## 2026-12-06 — Storefront Redesign, Motion Polish & Codebase Refactor
 
 - **Branch Pushed:** `pikachu`

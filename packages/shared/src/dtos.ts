@@ -166,6 +166,15 @@ export const AccessVerifySchema = z.object({
 });
 export type AccessVerifyDto = z.infer<typeof AccessVerifySchema>;
 
+export const AccessExitSchema = z
+  .object({
+    branchId: z.string().uuid(),
+    cardUid: z.string().trim().min(1).optional(),
+    userId: z.string().uuid().optional(),
+  })
+  .refine((d) => d.cardUid || d.userId, { message: 'cardUid or userId is required' });
+export type AccessExitDto = z.infer<typeof AccessExitSchema>;
+
 export interface AccessVerifyResult {
   allowed: boolean;
   entryStatus: EntryStatus;

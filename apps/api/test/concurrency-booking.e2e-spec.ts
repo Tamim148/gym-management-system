@@ -34,6 +34,20 @@ describe('Concurrency Booking & Waitlist Promotion (e2e)', () => {
     const passwordHash = String(existingMember?.passwordHash);
 
     const memberIdentifiers: string[] = ['farhana@demo.com', 'rayhan@demo.com'];
+    // Give rayhan@demo.com an active subscription so BUG-04 membership check passes
+    await prismaMock.subscription.create({
+      data: {
+        userId: SEED_IDS.userRayhanFamily,
+        planId: SEED_IDS.planVipAllAccess,
+        startDate: new Date(Date.now() - 86400000),
+        endDate: new Date(Date.now() + 30 * 86400000),
+        paymentStatus: 'PAID',
+        totalAmountBdt: 5500,
+        paidAmountBdt: 5500,
+        dueAmountBdt: 0,
+        remainingCredits: 5,
+      },
+    });
     for (let i = 1; i <= 8; i++) {
       const email = `concurrent.member${i}@demo.com`;
       const created = await prismaMock.user.create({

@@ -8,6 +8,18 @@ export function SwRegister() {
       return;
     }
 
+    // Dev chunk URLs are not content-hashed, so a caching worker would serve stale JS/CSS
+    // (old UI + hydration errors). Remove any worker left from earlier dev sessions.
+    if (process.env.NODE_ENV !== 'production') {
+      void navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => Promise.all(regs.map((r) => r.unregister())))
+        .then(() => caches.keys())
+        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .catch(() => undefined);
+      return;
+    }
+
     const register = () => {
       navigator.serviceWorker
         .register('/sw.js', { scope: '/' })

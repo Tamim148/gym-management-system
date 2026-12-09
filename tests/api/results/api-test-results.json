@@ -1,13 +1,13 @@
 {
   "summary": {
-    "ranAt": "2026-12-09T16:47:44.671Z",
+    "ranAt": "2026-12-09T17:33:26.750Z",
     "api": "http://localhost:4000",
-    "total": 201,
-    "pass": 173,
+    "total": 203,
+    "pass": 183,
     "fail": 0,
-    "bugConfirmed": 25,
-    "bugFixed": 3,
-    "requests": 357
+    "bugConfirmed": 20,
+    "bugFixed": 0,
+    "requests": 366
   },
   "results": [
     {
@@ -22,63 +22,63 @@
       "area": "Auth",
       "title": "Login by email returns profile, token and cookies",
       "status": "PASS",
-      "ms": 166
+      "ms": 69
     },
     {
       "id": "A-02",
       "area": "Auth",
       "title": "Login by local phone format 01XXXXXXXXX is normalised",
       "status": "PASS",
-      "ms": 60
+      "ms": 59
     },
     {
       "id": "A-03",
       "area": "Auth",
       "title": "Wrong password is rejected",
       "status": "PASS",
-      "ms": 61
+      "ms": 59
     },
     {
       "id": "A-04",
       "area": "Auth",
       "title": "Unknown user is rejected with the same 401",
       "status": "PASS",
-      "ms": 58
+      "ms": 59
     },
     {
       "id": "A-05",
       "area": "Auth",
       "title": "Suspended account cannot log in",
       "status": "PASS",
-      "ms": 61
+      "ms": 55
     },
     {
       "id": "A-06",
       "area": "Auth",
       "title": "Inactive account cannot log in",
       "status": "PASS",
-      "ms": 59
+      "ms": 56
     },
     {
       "id": "A-07",
       "area": "Auth",
       "title": "Login payload validation (identifier too short)",
       "status": "PASS",
-      "ms": 2
+      "ms": 1
     },
     {
       "id": "A-08",
       "area": "Auth",
       "title": "GET /auth/me keeps a Bangla-script name intact",
       "status": "PASS",
-      "ms": 69
+      "ms": 62
     },
     {
       "id": "A-09",
       "area": "Auth",
       "title": "GET /auth/me without token is 401",
       "status": "PASS",
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "A-10",
@@ -92,7 +92,7 @@
       "area": "Auth",
       "title": "Register a new member with a Bengali name",
       "status": "PASS",
-      "ms": 258
+      "ms": 219
     },
     {
       "id": "A-12",
@@ -113,14 +113,14 @@
       "area": "Auth",
       "title": "OTP locks after 3 wrong attempts",
       "status": "PASS",
-      "ms": 229
+      "ms": 218
     },
     {
       "id": "A-15",
       "area": "Auth",
       "title": "Register with an existing phone is 409",
       "status": "PASS",
-      "ms": 5
+      "ms": 3
     },
     {
       "id": "A-16",
@@ -142,8 +142,8 @@
       "title": "Register rejects a phone that is not a Bangladesh mobile",
       "status": "BUG",
       "bug": "BUG-12",
-      "detail": "expected HTTP 400, got 201: {\"user\":{\"id\":\"8810abe0-4437-4525-b2cd-0efef423db73\",\"fullName\":\"Bad Phone\",\"email\":\"badphone@test.vintage.local\",\"phone\":\"notaphone!\",\"role\":\"MEMBER\",\"status\":\"ACTIVE\",\"homeBranchId\":\"10000000-0000-4000-8000-00000000000",
-      "ms": 222
+      "detail": "expected HTTP 400, got 201: {\"user\":{\"id\":\"6347d029-ad79-4d75-89e7-c71c381716c6\",\"fullName\":\"Bad Phone\",\"email\":\"badphone@test.vintage.local\",\"phone\":\"notaphone!\",\"role\":\"MEMBER\",\"status\":\"ACTIVE\",\"homeBranchId\":\"10000000-0000-4000-8000-00000000000",
+      "ms": 224
     },
     {
       "id": "A-19",
@@ -151,8 +151,8 @@
       "title": "Phone typed in Bangla digits is normalised (০১৭… = 017…)",
       "status": "BUG",
       "bug": "BUG-12",
-      "detail": "login with ASCII digits: expected HTTP 200, got 401: {\"statusCode\":401,\"errorCode\":\"UNAUTHORIZED\",\"message\":\"Invalid credentials\",\"timestamp\":\"2026-12-09T16:47:39.703Z\"}",
-      "ms": 279
+      "detail": "login with ASCII digits: expected HTTP 200, got 401: {\"statusCode\":401,\"errorCode\":\"UNAUTHORIZED\",\"message\":\"Invalid credentials\",\"timestamp\":\"2026-12-09T17:33:22.249Z\"}",
+      "ms": 274
     },
     {
       "id": "A-20",
@@ -160,22 +160,22 @@
       "title": "An unverified registration cannot use the API until the OTP is verified",
       "status": "BUG",
       "bug": "BUG-11",
-      "detail": "expected HTTP 401/403, got 200: {\"id\":\"322f923c-f03c-4fdb-a055-4738a5ffeef6\",\"fullName\":\"Unverified User\",\"email\":null,\"phone\":\"+8801799020004\",\"role\":\"MEMBER\",\"status\":\"ACTIVE\",\"homeBranchId\":\"10000000-0000-4000-8000-000000000001\",\"branchName\":\"Gulsha",
-      "ms": 232
+      "detail": "expected HTTP 401/403, got 200: {\"id\":\"eb5a6bb7-b84f-4260-bd0a-b27a585897c7\",\"fullName\":\"Unverified User\",\"email\":null,\"phone\":\"+8801799020004\",\"role\":\"MEMBER\",\"status\":\"ACTIVE\",\"homeBranchId\":\"10000000-0000-4000-8000-000000000001\",\"branchName\":\"Gulsha",
+      "ms": 219
     },
     {
       "id": "A-21",
       "area": "Auth",
       "title": "Refresh rotates tokens and detects reuse of the old refresh token",
       "status": "PASS",
-      "ms": 66
+      "ms": 60
     },
     {
       "id": "A-22",
       "area": "Auth",
       "title": "Refresh without cookie is 401",
       "status": "PASS",
-      "ms": 0
+      "ms": 1
     },
     {
       "id": "A-23",
@@ -191,42 +191,42 @@
       "status": "BUG",
       "bug": "BUG-24",
       "detail": "expected HTTP 401, got 200: {\"id\":\"7e570000-0000-4000-8000-000000000040\",\"fullName\":\"Sanjida Islam\",\"email\":\"sanjida@test.vintage.local\",\"phone\":\"+8801799000140\",\"role\":\"MEMBER\",\"status\":\"ACTIVE\",\"homeBranchId\":\"10000000-0000-4000-8000-000000000003",
-      "ms": 68
+      "ms": 66
     },
     {
       "id": "A-25",
       "area": "Auth",
       "title": "Shared-tablet login is accepted",
       "status": "PASS",
-      "ms": 57
+      "ms": 58
     },
     {
       "id": "U-01",
       "area": "Users",
       "title": "Admin search finds a member by Bangla-script name",
       "status": "PASS",
-      "ms": 75
+      "ms": 61
     },
     {
       "id": "U-02",
       "area": "Users",
       "title": "Search is case-insensitive",
       "status": "PASS",
-      "ms": 10
+      "ms": 7
     },
     {
       "id": "U-03",
       "area": "Users",
       "title": "Branch manager only sees own branch",
       "status": "PASS",
-      "ms": 68
+      "ms": 67
     },
     {
       "id": "U-04",
       "area": "Users",
       "title": "Branch manager cannot list another branch",
       "status": "PASS",
-      "ms": 4
+      "ms": 3
     },
     {
       "id": "U-05",
@@ -240,119 +240,119 @@
       "area": "Users",
       "title": "Trainer cannot list users",
       "status": "PASS",
-      "ms": 62
+      "ms": 57
     },
     {
       "id": "U-07",
       "area": "Users",
       "title": "Member can read own profile",
       "status": "PASS",
-      "ms": 66
+      "ms": 64
     },
     {
       "id": "U-08",
       "area": "Users",
       "title": "Member cannot read another member",
       "status": "PASS",
-      "ms": 8
+      "ms": 5
     },
     {
       "id": "U-09",
       "area": "Users",
       "title": "Payer can read a dependent",
       "status": "PASS",
-      "ms": 6
+      "ms": 5
     },
     {
       "id": "U-10",
       "area": "Users",
       "title": "Front desk cannot read a member of another branch",
       "status": "PASS",
-      "ms": 65
+      "ms": 60
     },
     {
       "id": "U-11",
       "area": "Users",
       "title": "Unknown user id is 404",
       "status": "PASS",
-      "ms": 6
+      "ms": 4
     },
     {
       "id": "U-12",
       "area": "Users",
       "title": "Quick profile shows partial-payment due",
       "status": "PASS",
-      "ms": 8
+      "ms": 6
     },
     {
       "id": "U-13",
       "area": "Users",
       "title": "Quick profile across branches is 403",
       "status": "PASS",
-      "ms": 7
+      "ms": 6
     },
     {
       "id": "U-14",
       "area": "Users",
       "title": "Member renames self in Bangla",
       "status": "PASS",
-      "ms": 13
+      "ms": 9
     },
     {
       "id": "U-15",
       "area": "Users",
       "title": "Profile name of 1 char is 400",
       "status": "PASS",
-      "ms": 4
+      "ms": 2
     },
     {
       "id": "U-16",
       "area": "Users",
       "title": "Front desk onboards a member with an RFID card",
       "status": "PASS",
-      "ms": 226
+      "ms": 228
     },
     {
       "id": "U-17",
       "area": "Users",
       "title": "Onboard with an RFID UID already in use is 409",
       "status": "PASS",
-      "ms": 224
+      "ms": 215
     },
     {
       "id": "U-18",
       "area": "Users",
       "title": "Onboard with an existing phone is 409",
       "status": "PASS",
-      "ms": 220
+      "ms": 215
     },
     {
       "id": "U-19",
       "area": "Users",
       "title": "Front desk cannot onboard into another branch",
       "status": "PASS",
-      "ms": 4
+      "ms": 3
     },
     {
       "id": "U-20",
       "area": "Users",
       "title": "A 5th family dependent is refused",
       "status": "PASS",
-      "ms": 7
+      "ms": 6
     },
     {
       "id": "U-21",
       "area": "Users",
       "title": "Members cannot onboard",
       "status": "PASS",
-      "ms": 3
+      "ms": 2
     },
     {
       "id": "U-22",
       "area": "Users",
       "title": "Trainers cannot onboard",
       "status": "PASS",
-      "ms": 4
+      "ms": 3
     },
     {
       "id": "U-23",
@@ -360,171 +360,176 @@
       "title": "A staff account cannot be made a family primary payer",
       "status": "BUG",
       "bug": "BUG-19",
-      "detail": "expected HTTP 400/409, got 201: {\"id\":\"4d900f1f-618e-48c7-aada-45d263ce6d54\",\"homeBranchId\":\"10000000-0000-4000-8000-000000000001\",\"role\":\"MEMBER\",\"status\":\"ACTIVE\",\"fullName\":\"Staff Dependent\",\"email\":null,\"phone\":\"+8801799020016\",\"profilePhotoUrl\":nu",
-      "ms": 239
+      "detail": "expected HTTP 400/409, got 201: {\"id\":\"0d589001-0244-4da4-b9eb-628b7b063875\",\"homeBranchId\":\"10000000-0000-4000-8000-000000000001\",\"role\":\"MEMBER\",\"status\":\"ACTIVE\",\"fullName\":\"Staff Dependent\",\"email\":null,\"phone\":\"+8801799020016\",\"profilePhotoUrl\":nu",
+      "ms": 227
     },
     {
       "id": "U-24",
       "area": "Users",
       "title": "Member uploads own KYC; desk views it as WebP and it is audited",
       "status": "PASS",
-      "ms": 31
+      "ms": 26
     },
     {
       "id": "U-25",
       "area": "Users",
       "title": "KYC upload of a non-image is 400",
       "status": "PASS",
-      "ms": 7
+      "ms": 5
     },
     {
       "id": "U-26",
       "area": "Users",
       "title": "Member cannot upload KYC for someone else",
       "status": "PASS",
-      "ms": 6
+      "ms": 4
     },
     {
       "id": "U-27",
       "area": "Users",
       "title": "Members cannot view KYC images",
       "status": "PASS",
-      "ms": 3
+      "ms": 2
     },
     {
       "id": "U-28",
       "area": "Users",
       "title": "KYC view with no document is 404",
       "status": "PASS",
-      "ms": 5
+      "ms": 4
     },
     {
       "id": "U-29",
       "area": "Users",
       "title": "Member anonymises self: login and card stop working",
       "status": "PASS",
-      "ms": 136
+      "ms": 134
     },
     {
       "id": "U-30",
       "area": "Users",
       "title": "Member cannot anonymise another member",
       "status": "PASS",
-      "ms": 5
+      "ms": 4
     },
     {
       "id": "U-31",
       "area": "Users",
       "title": "Branch manager cannot anonymise a staff account",
-      "status": "BUG",
-      "bug": "BUG-05",
-      "detail": "expected HTTP 403, got 200: {\"anonymized\":true,\"userId\":\"7e570000-0000-4000-8000-000000000007\"}",
-      "ms": 9
+      "status": "PASS",
+      "ms": 4
     },
     {
       "id": "U-32",
       "area": "Users",
       "title": "Anonymise unknown user is 404",
       "status": "PASS",
-      "ms": 6
+      "ms": 4
     },
     {
       "id": "X-01",
       "area": "Access",
       "title": "Paid member is let in and occupancy goes up by 1",
       "status": "PASS",
-      "ms": 25
+      "ms": 19
     },
     {
       "id": "X-02",
       "area": "Access",
       "title": "Second tap within 30 min is blocked (anti-passback)",
       "status": "PASS",
-      "ms": 15
+      "ms": 12
+    },
+    {
+      "id": "X-40",
+      "area": "Access",
+      "title": "Exit tap closes the visit and occupancy goes down by 1 (BUG-22)",
+      "status": "PASS",
+      "ms": 22
     },
     {
       "id": "X-03",
       "area": "Access",
       "title": "VIP roaming member is let in at another branch",
       "status": "PASS",
-      "ms": 17
+      "ms": 12
     },
     {
       "id": "X-04",
       "area": "Access",
       "title": "Single-branch member is refused at another branch",
       "status": "PASS",
-      "ms": 11
+      "ms": 10
     },
     {
       "id": "X-05",
       "area": "Access",
       "title": "Overdue member is refused with the due amount",
       "status": "PASS",
-      "ms": 13
+      "ms": 9
     },
     {
       "id": "X-06",
       "area": "Access",
       "title": "Partial payer inside the 7-day grace is let in",
       "status": "PASS",
-      "ms": 15
+      "ms": 11
     },
     {
       "id": "X-07",
       "area": "Access",
       "title": "Partial payer past the 7-day grace is refused",
       "status": "PASS",
-      "ms": 12
+      "ms": 10
     },
     {
       "id": "X-08",
       "area": "Access",
       "title": "Frozen member is refused",
       "status": "PASS",
-      "ms": 72
+      "ms": 69
     },
     {
       "id": "X-09",
       "area": "Access",
       "title": "Expired membership is refused",
       "status": "PASS",
-      "ms": 68
+      "ms": 64
     },
     {
       "id": "X-10",
       "area": "Access",
       "title": "Cancelled membership is refused",
       "status": "PASS",
-      "ms": 13
+      "ms": 9
     },
     {
       "id": "X-11",
       "area": "Access",
       "title": "Suspended account is refused",
       "status": "PASS",
-      "ms": 12
+      "ms": 9
     },
     {
       "id": "X-12",
       "area": "Access",
       "title": "Member with no subscription is refused",
       "status": "PASS",
-      "ms": 12
+      "ms": 9
     },
     {
       "id": "X-13",
       "area": "Access",
       "title": "Off-peak plan: refused at 10:00, let in at 14:00 Dhaka time",
       "status": "PASS",
-      "ms": 29
+      "ms": 23
     },
     {
       "id": "X-14",
       "area": "Access",
       "title": "A LOST card is refused, its replacement works",
       "status": "PASS",
-      "ms": 27
+      "ms": 20
     },
     {
       "id": "X-15",
@@ -538,14 +543,14 @@
       "area": "Access",
       "title": "Neither card nor QR given is refused",
       "status": "PASS",
-      "ms": 3
+      "ms": 2
     },
     {
       "id": "X-17",
       "area": "Access",
       "title": "Malformed branchId is 400",
       "status": "PASS",
-      "ms": 4
+      "ms": 2
     },
     {
       "id": "X-18",
@@ -559,28 +564,27 @@
       "area": "Access",
       "title": "Rotating QR pass lets the member in",
       "status": "PASS",
-      "ms": 73
+      "ms": 71
     },
     {
       "id": "X-20",
       "area": "Access",
       "title": "Tampered QR token is refused",
       "status": "PASS",
-      "ms": 63
+      "ms": 64
     },
     {
       "id": "X-21",
       "area": "Access",
       "title": "Gate verify without a token is 401",
       "status": "PASS",
-      "ms": 1
+      "ms": 0
     },
     {
       "id": "X-22",
       "area": "Access",
       "title": "A member cannot open the gate with someone else’s card",
-      "status": "FIXED",
-      "bug": "BUG-01",
+      "status": "PASS",
       "ms": 3
     },
     {
@@ -588,21 +592,21 @@
       "area": "Access",
       "title": "Same clientEventId is an idempotent replay",
       "status": "PASS",
-      "ms": 23
+      "ms": 18
     },
     {
       "id": "X-24",
       "area": "Access",
       "title": "Front desk override: logged, audited, owner alerted",
       "status": "PASS",
-      "ms": 26
+      "ms": 21
     },
     {
       "id": "X-25",
       "area": "Access",
       "title": "Third override in a month is refused (cap 2)",
       "status": "PASS",
-      "ms": 8
+      "ms": 7
     },
     {
       "id": "X-26",
@@ -623,42 +627,42 @@
       "area": "Access",
       "title": "Override at another branch is 403",
       "status": "PASS",
-      "ms": 3
+      "ms": 2
     },
     {
       "id": "X-29",
       "area": "Access",
       "title": "Members and trainers cannot override",
       "status": "PASS",
-      "ms": 6
+      "ms": 5
     },
     {
       "id": "X-30",
       "area": "Access",
       "title": "Card replacement charges 300 BDT and retires the old card",
       "status": "PASS",
-      "ms": 35
+      "ms": 27
     },
     {
       "id": "X-31",
       "area": "Access",
       "title": "Replacement with a UID already in use is 409",
       "status": "PASS",
-      "ms": 7
+      "ms": 6
     },
     {
       "id": "X-32",
       "area": "Access",
       "title": "Card replacement for another branch is 403",
       "status": "PASS",
-      "ms": 5
+      "ms": 4
     },
     {
       "id": "X-33",
       "area": "Access",
       "title": "Offline edge batch syncs once",
       "status": "PASS",
-      "ms": 30
+      "ms": 23
     },
     {
       "id": "X-34",
@@ -667,7 +671,7 @@
       "status": "BUG",
       "bug": "BUG-21",
       "detail": "skipped: expected 3, got 2",
-      "ms": 15
+      "ms": 12
     },
     {
       "id": "X-35",
@@ -683,28 +687,28 @@
       "status": "BUG",
       "bug": "BUG-10",
       "detail": "override #3 was accepted: {\"branchId\":\"10000000-0000-4000-8000-000000000001\",\"processed\":1,\"skipped\":0,\"total\":1}",
-      "ms": 9
+      "ms": 6
     },
     {
       "id": "X-37",
       "area": "Access",
       "title": "Offline override for an unknown member fails cleanly (4xx, not 500)",
       "status": "PASS",
-      "ms": 11
+      "ms": 8
     },
     {
       "id": "X-38",
       "area": "Access",
       "title": "Front desk reads own-branch gate logs with member names",
       "status": "PASS",
-      "ms": 8
+      "ms": 7
     },
     {
       "id": "X-39",
       "area": "Access",
       "title": "Gate logs: other branch 403, member 403",
       "status": "PASS",
-      "ms": 7
+      "ms": 4
     },
     {
       "id": "P-01",
@@ -727,42 +731,42 @@
       "area": "Billing",
       "title": "Member with no plan buys Monthly by bKash and can enter",
       "status": "PASS",
-      "ms": 86
+      "ms": 77
     },
     {
       "id": "P-04",
       "area": "Billing",
       "title": "Boishakh 10% promo: 3,500 becomes 3,150",
       "status": "PASS",
-      "ms": 71
+      "ms": 69
     },
     {
       "id": "P-05",
       "area": "Billing",
       "title": "Branch-only promo works at Uttara, refused at Gulshan",
       "status": "PASS",
-      "ms": 87
+      "ms": 72
     },
     {
       "id": "P-06",
       "area": "Billing",
       "title": "Expired, paused and unknown promo codes are 400",
       "status": "PASS",
-      "ms": 25
+      "ms": 18
     },
     {
       "id": "P-07",
       "area": "Billing",
       "title": "Promo codes are case-insensitive",
       "status": "PASS",
-      "ms": 17
+      "ms": 11
     },
     {
       "id": "P-08",
       "area": "Billing",
       "title": "Single-use promo: second redemption is 409",
       "status": "PASS",
-      "ms": 139
+      "ms": 133
     },
     {
       "id": "P-09",
@@ -771,14 +775,14 @@
       "status": "BUG",
       "bug": "BUG-08",
       "detail": "redemptionCount: expected 0, got 1",
-      "ms": 10
+      "ms": 9
     },
     {
       "id": "P-10",
       "area": "Billing",
       "title": "Payer buys for a dependent with the 15% family discount",
       "status": "PASS",
-      "ms": 13
+      "ms": 10
     },
     {
       "id": "P-11",
@@ -792,21 +796,21 @@
       "area": "Billing",
       "title": "Partial payment then two due settlements reach PAID",
       "status": "PASS",
-      "ms": 45
+      "ms": 34
     },
     {
       "id": "P-13",
       "area": "Billing",
       "title": "Settle-due: member 403, other branch 403",
       "status": "PASS",
-      "ms": 68
+      "ms": 65
     },
     {
       "id": "P-14",
       "area": "Billing",
       "title": "Browser drop: PENDING payment activates via signed IPN, replay is idempotent",
       "status": "PASS",
-      "ms": 96
+      "ms": 87
     },
     {
       "id": "P-15",
@@ -819,8 +823,7 @@
       "id": "P-16",
       "area": "Billing",
       "title": "Checkout response does not hand the client a valid IPN signature",
-      "status": "FIXED",
-      "bug": "BUG-02",
+      "status": "PASS",
       "ms": 0
     },
     {
@@ -828,7 +831,7 @@
       "area": "Billing",
       "title": "Unknown plan is 404",
       "status": "PASS",
-      "ms": 7
+      "ms": 5
     },
     {
       "id": "P-18",
@@ -842,28 +845,35 @@
       "area": "Billing",
       "title": "Front desk cannot sell to another branch’s member",
       "status": "PASS",
-      "ms": 5
+      "ms": 4
     },
     {
       "id": "P-20",
       "area": "Billing",
       "title": "Member freezes own plan for 7 days; gate refuses; second freeze 400",
       "status": "PASS",
-      "ms": 87
+      "ms": 76
+    },
+    {
+      "id": "P-36",
+      "area": "Billing",
+      "title": "Desk ends a freeze early; member is back in at the gate (BUG-23)",
+      "status": "PASS",
+      "ms": 26
     },
     {
       "id": "P-21",
       "area": "Billing",
       "title": "Freeze length must be 3–30 days",
       "status": "PASS",
-      "ms": 6
+      "ms": 5
     },
     {
       "id": "P-22",
       "area": "Billing",
       "title": "Member cannot freeze someone else’s plan",
       "status": "PASS",
-      "ms": 6
+      "ms": 4
     },
     {
       "id": "P-23",
@@ -871,22 +881,22 @@
       "title": "An already-expired plan cannot be frozen (would extend it for free)",
       "status": "BUG",
       "bug": "BUG-07",
-      "detail": "got 201; new endDate 2026-12-29T16:47:22.763Z",
-      "ms": 69
+      "detail": "got 201; new endDate 2026-12-29T17:33:19.049Z",
+      "ms": 61
     },
     {
       "id": "P-24",
       "area": "Billing",
       "title": "Member sees own subscriptions; payer also sees dependents",
       "status": "PASS",
-      "ms": 22
+      "ms": 11
     },
     {
       "id": "P-25",
       "area": "Billing",
       "title": "Branch manager sees only own branch subscriptions",
       "status": "PASS",
-      "ms": 70
+      "ms": 61
     },
     {
       "id": "P-26",
@@ -894,7 +904,7 @@
       "title": "Trainers cannot read members’ payment records",
       "status": "BUG",
       "bug": "BUG-17",
-      "detail": "subscriptions: expected HTTP 403, got 200: [{\"id\":\"88ebc72f-b549-4bdb-8770-b1c50cfb5939\",\"userId\":\"7e570000-0000-4000-8000-000000000029\",\"planId\":\"20000000-0000-4000-8000-000000000001\",\"startDate\":\"2026-12-09T16:47:42.929Z\",\"endDate\":\"2027-01-08T16:47:42.929Z\",\"n",
+      "detail": "subscriptions: expected HTTP 403, got 200: [{\"id\":\"0b9d8bd0-fa69-4c93-9565-7bdc8d8d30de\",\"userId\":\"7e570000-0000-4000-8000-000000000029\",\"planId\":\"20000000-0000-4000-8000-000000000001\",\"startDate\":\"2026-12-09T17:33:25.235Z\",\"endDate\":\"2027-01-08T17:33:25.235Z\",\"n",
       "ms": 8
     },
     {
@@ -902,7 +912,7 @@
       "area": "Billing",
       "title": "Transactions: member sees own; manager cross-branch 403",
       "status": "PASS",
-      "ms": 8
+      "ms": 6
     },
     {
       "id": "P-28",
@@ -916,21 +926,21 @@
       "area": "Billing",
       "title": "Duplicate promo code is 409 (not 500)",
       "status": "PASS",
-      "ms": 5
+      "ms": 4
     },
     {
       "id": "P-30",
       "area": "Billing",
       "title": "Only the owner can create campaigns",
       "status": "PASS",
-      "ms": 3
+      "ms": 2
     },
     {
       "id": "P-31",
       "area": "Billing",
       "title": "Campaign ending before it starts is 400",
       "status": "PASS",
-      "ms": 3
+      "ms": 2
     },
     {
       "id": "P-32",
@@ -938,15 +948,15 @@
       "title": "A percentage discount above 100% is refused",
       "status": "BUG",
       "bug": "BUG-15",
-      "detail": "expected HTTP 400, got 201: {\"id\":\"09cde8e6-97ca-41e6-9d98-6b3b9a5533de\",\"name\":\"Too Generous\",\"promoCode\":\"TST150\",\"discountType\":\"PERCENTAGE\",\"discountValue\":150,\"branchId\":null,\"startDate\":\"2026-12-09T03:00:00.000Z\",\"endDate\":\"2026-12-19T03:00:0",
-      "ms": 4
+      "detail": "expected HTTP 400, got 201: {\"id\":\"eadba5a2-f963-42e7-af6b-70a77bf0a18f\",\"name\":\"Too Generous\",\"promoCode\":\"TST150\",\"discountType\":\"PERCENTAGE\",\"discountValue\":150,\"branchId\":null,\"startDate\":\"2026-12-09T03:00:00.000Z\",\"endDate\":\"2026-12-19T03:00:0",
+      "ms": 3
     },
     {
       "id": "P-33",
       "area": "Billing",
       "title": "Owner pauses a campaign; unknown id 404",
       "status": "PASS",
-      "ms": 8
+      "ms": 7
     },
     {
       "id": "P-34",
@@ -954,45 +964,43 @@
       "title": "Campaign update cannot move endDate before startDate",
       "status": "BUG",
       "bug": "BUG-15",
-      "detail": "expected HTTP 400, got 200: {\"id\":\"7e570000-0000-4000-8000-000000000301\",\"name\":\"পহেলা বৈশাখ অফার (Boishakh 10%)\",\"promoCode\":\"TSTBOISHAKH\",\"discountType\":\"PERCENTAGE\",\"discountValue\":10,\"branchId\":null,\"startDate\":\"2026-12-04T16:47:22.763Z\",\"endDa",
-      "ms": 5
+      "detail": "expected HTTP 400, got 200: {\"id\":\"7e570000-0000-4000-8000-000000000301\",\"name\":\"পহেলা বৈশাখ অফার (Boishakh 10%)\",\"promoCode\":\"TSTBOISHAKH\",\"discountType\":\"PERCENTAGE\",\"discountValue\":10,\"branchId\":null,\"startDate\":\"2026-12-04T17:33:19.049Z\",\"endDa",
+      "ms": 4
     },
     {
       "id": "P-35",
       "area": "Billing",
       "title": "Selling a plan does not silently reactivate a SUSPENDED account",
-      "status": "BUG",
-      "bug": "BUG-06",
-      "detail": "status after checkout: expected \"SUSPENDED\", got \"ACTIVE\"",
-      "ms": 18
+      "status": "PASS",
+      "ms": 10
     },
     {
       "id": "S-01",
       "area": "Scheduling",
       "title": "Class list shows counts and hides cancelled classes",
       "status": "PASS",
-      "ms": 8
+      "ms": 6
     },
     {
       "id": "S-02",
       "area": "Scheduling",
       "title": "includeCancelled=true shows cancelled classes",
       "status": "PASS",
-      "ms": 8
+      "ms": 6
     },
     {
       "id": "S-03",
       "area": "Scheduling",
       "title": "Branch filter returns only that branch",
       "status": "PASS",
-      "ms": 8
+      "ms": 6
     },
     {
       "id": "S-04",
       "area": "Scheduling",
       "title": "Booking a full class joins the waitlist at #2",
       "status": "PASS",
-      "ms": 14
+      "ms": 10
     },
     {
       "id": "S-05",
@@ -1006,97 +1014,91 @@
       "area": "Scheduling",
       "title": "Cancelling a seat promotes waitlist #1 and notifies them",
       "status": "PASS",
-      "ms": 15
+      "ms": 13
     },
     {
       "id": "S-07",
       "area": "Scheduling",
       "title": "A 4th upcoming group class is refused",
       "status": "PASS",
-      "ms": 65
+      "ms": 63
     },
     {
       "id": "S-08",
       "area": "Scheduling",
       "title": "PT booking uses one pack credit (3 → 2)",
       "status": "PASS",
-      "ms": 73
+      "ms": 69
     },
     {
       "id": "S-09",
       "area": "Scheduling",
       "title": "PT booking with 0 credits is refused",
-      "status": "BUG",
-      "bug": "BUG-03",
-      "detail": "expected HTTP 402/403/409, got 201: {\"bookingId\":\"e6ca7d26-c85f-4ccd-adc9-b6136eaad6d9\",\"sessionId\":\"7e570000-0000-4000-8000-000000000104\",\"status\":\"CONFIRMED\",\"waitlistOrder\":null}",
-      "ms": 66
+      "status": "PASS",
+      "ms": 60
     },
     {
       "id": "S-10",
       "area": "Scheduling",
       "title": "A member with overdue dues cannot book classes",
-      "status": "BUG",
-      "bug": "BUG-04",
-      "detail": "expected HTTP 402/403/409, got 201: {\"bookingId\":\"c51f3ec3-bb67-4657-974c-85a0d76da586\",\"sessionId\":\"7e570000-0000-4000-8000-000000000102\",\"status\":\"CONFIRMED\",\"waitlistOrder\":null}",
-      "ms": 68
+      "status": "PASS",
+      "ms": 61
     },
     {
       "id": "S-11",
       "area": "Scheduling",
       "title": "A single-branch member cannot book at a branch they cannot enter",
-      "status": "BUG",
-      "bug": "BUG-04",
-      "detail": "expected HTTP 403/409, got 201: {\"bookingId\":\"1ccb07bd-5a09-48d0-8692-4fb8bb5d8754\",\"sessionId\":\"7e570000-0000-4000-8000-000000000102\",\"status\":\"CONFIRMED\",\"waitlistOrder\":null}",
-      "ms": 9
+      "status": "PASS",
+      "ms": 6
     },
     {
       "id": "S-12",
       "area": "Scheduling",
       "title": "Booking a cancelled or unknown class is 404",
       "status": "PASS",
-      "ms": 11
+      "ms": 9
     },
     {
       "id": "S-13",
       "area": "Scheduling",
       "title": "Trainer creates own class; overlap within 15-min buffer is 409",
       "status": "PASS",
-      "ms": 71
+      "ms": 65
     },
     {
       "id": "S-14",
       "area": "Scheduling",
       "title": "Trainer cannot create for another trainer or another branch",
       "status": "PASS",
-      "ms": 6
+      "ms": 4
     },
     {
       "id": "S-15",
       "area": "Scheduling",
       "title": "Session validation: end before start 400, capacity 0 400",
       "status": "PASS",
-      "ms": 6
+      "ms": 5
     },
     {
       "id": "S-16",
       "area": "Scheduling",
       "title": "Manager schedules a class for a trainer in own branch",
       "status": "PASS",
-      "ms": 7
+      "ms": 6
     },
     {
       "id": "S-17",
       "area": "Scheduling",
       "title": "Members and front desk cannot create classes",
       "status": "PASS",
-      "ms": 6
+      "ms": 5
     },
     {
       "id": "S-18",
       "area": "Scheduling",
       "title": "Trainer renames own class; cannot edit another trainer’s",
       "status": "PASS",
-      "ms": 15
+      "ms": 13
     },
     {
       "id": "S-19",
@@ -1104,8 +1106,8 @@
       "title": "Trainer cannot move a class to another branch by editing it",
       "status": "BUG",
       "bug": "BUG-14",
-      "detail": "expected HTTP 403, got 200: {\"id\":\"12d1a1c0-595e-401e-8695-5568bf813ca9\",\"trainerId\":\"7e570000-0000-4000-8000-000000000005\",\"branchId\":\"10000000-0000-4000-8000-000000000002\",\"title\":\"[TEST] ডেডলিফট ক্লিনিক (আপডেট)\",\"type\":\"GROUP_CLASS\",\"zoneName\":\"",
-      "ms": 10
+      "detail": "expected HTTP 403, got 200: {\"id\":\"819446aa-04ea-4179-a5fb-116131ede58d\",\"trainerId\":\"7e570000-0000-4000-8000-000000000005\",\"branchId\":\"10000000-0000-4000-8000-000000000002\",\"title\":\"[TEST] ডেডলিফট ক্লিনিক (আপডেট)\",\"type\":\"GROUP_CLASS\",\"zoneName\":\"",
+      "ms": 7
     },
     {
       "id": "S-20",
@@ -1114,14 +1116,14 @@
       "status": "BUG",
       "bug": "BUG-14",
       "detail": "expected HTTP 400/409, got 200: {\"id\":\"7e570000-0000-4000-8000-000000000101\",\"trainerId\":\"30000000-0000-4000-8000-000000000004\",\"branchId\":\"10000000-0000-4000-8000-000000000001\",\"title\":\"সকালের HIIT (Morning HIIT)\",\"type\":\"GROUP_CLASS\",\"zoneName\":\"HIIT",
-      "ms": 9
+      "ms": 8
     },
     {
       "id": "S-21",
       "area": "Scheduling",
       "title": "Cancelling a booked class needs a reason, then notifies members",
       "status": "PASS",
-      "ms": 21
+      "ms": 16
     },
     {
       "id": "S-22",
@@ -1137,14 +1139,14 @@
       "area": "Scheduling",
       "title": "Deleting a class with no bookings works without a reason",
       "status": "PASS",
-      "ms": 12
+      "ms": 7
     },
     {
       "id": "S-24",
       "area": "Scheduling",
       "title": "Trainer marks attendance; bad status 400; other trainer 403",
       "status": "PASS",
-      "ms": 16
+      "ms": 12
     },
     {
       "id": "S-25",
@@ -1152,8 +1154,8 @@
       "title": "A cancelled booking cannot be marked ATTENDED",
       "status": "BUG",
       "bug": "BUG-16",
-      "detail": "expected HTTP 400/409, got 200: {\"id\":\"7e570000-0000-4000-8000-000000000205\",\"sessionId\":\"7e570000-0000-4000-8000-000000000107\",\"userId\":\"7e570000-0000-4000-8000-000000000013\",\"status\":\"ATTENDED\",\"waitlistOrder\":null,\"createdAt\":\"2026-12-09T16:47:23.44",
-      "ms": 8
+      "detail": "expected HTTP 400/409, got 200: {\"id\":\"7e570000-0000-4000-8000-000000000205\",\"sessionId\":\"7e570000-0000-4000-8000-000000000107\",\"userId\":\"7e570000-0000-4000-8000-000000000013\",\"status\":\"ATTENDED\",\"waitlistOrder\":null,\"createdAt\":\"2026-12-09T17:33:19.23",
+      "ms": 6
     },
     {
       "id": "S-26",
@@ -1167,14 +1169,14 @@
       "area": "Scheduling",
       "title": "Member cannot cancel another member’s booking",
       "status": "PASS",
-      "ms": 5
+      "ms": 4
     },
     {
       "id": "F-01",
       "area": "Facility",
       "title": "Front desk lists own-branch lockers with occupant",
       "status": "PASS",
-      "ms": 6
+      "ms": 5
     },
     {
       "id": "F-02",
@@ -1188,21 +1190,20 @@
       "area": "Facility",
       "title": "Member claims a locker, cannot hold two, then releases",
       "status": "PASS",
-      "ms": 15
+      "ms": 12
     },
     {
       "id": "F-04",
       "area": "Facility",
       "title": "Tapping a locker someone else holds is 409",
       "status": "PASS",
-      "ms": 4
+      "ms": 3
     },
     {
       "id": "F-05",
       "area": "Facility",
       "title": "A member cannot open another member’s locker by sending their card UID",
-      "status": "FIXED",
-      "bug": "BUG-01",
+      "status": "PASS",
       "ms": 5
     },
     {
@@ -1210,7 +1211,7 @@
       "area": "Facility",
       "title": "Locker at another branch is 403",
       "status": "PASS",
-      "ms": 4
+      "ms": 2
     },
     {
       "id": "F-07",
@@ -1231,119 +1232,119 @@
       "area": "Facility",
       "title": "Equipment lookup by QR token; unknown token 404",
       "status": "PASS",
-      "ms": 8
+      "ms": 6
     },
     {
       "id": "F-10",
       "area": "Facility",
       "title": "Member reports a broken machine in Bangla; it goes OUT_OF_ORDER",
       "status": "PASS",
-      "ms": 12
+      "ms": 10
     },
     {
       "id": "F-11",
       "area": "Facility",
       "title": "Ticket validation: no target 400, short text 400, unknown machine 404",
       "status": "PASS",
-      "ms": 10
+      "ms": 8
     },
     {
       "id": "F-12",
       "area": "Facility",
       "title": "Ticket with a photo upload stores a sanitised image",
       "status": "PASS",
-      "ms": 9
+      "ms": 8
     },
     {
       "id": "F-13",
       "area": "Facility",
       "title": "Ticket lists: member sees own; manager sees branch; cross-branch 403",
       "status": "PASS",
-      "ms": 16
+      "ms": 12
     },
     {
       "id": "F-14",
       "area": "Facility",
       "title": "Resolving the last open ticket puts the machine back in service",
       "status": "PASS",
-      "ms": 13
+      "ms": 10
     },
     {
       "id": "F-15",
       "area": "Facility",
       "title": "Ticket update: member 403, cross-branch 403, bad status 400",
       "status": "PASS",
-      "ms": 10
+      "ms": 9
     },
     {
       "id": "B-01",
       "area": "Branches",
       "title": "Public branch list with coaches and hours",
       "status": "PASS",
-      "ms": 4
+      "ms": 3
     },
     {
       "id": "B-02",
       "area": "Branches",
       "title": "Manager flips own edge node offline and back",
       "status": "PASS",
-      "ms": 9
+      "ms": 7
     },
     {
       "id": "B-03",
       "area": "Branches",
       "title": "Edge status: other branch 403, member 403, bad body 400",
       "status": "PASS",
-      "ms": 8
+      "ms": 6
     },
     {
       "id": "D-01",
       "area": "Admin",
       "title": "KPIs: owner sees 3 branches, manager sees 1",
       "status": "PASS",
-      "ms": 21
+      "ms": 17
     },
     {
       "id": "D-02",
       "area": "Admin",
       "title": "KPIs refused for member and front desk",
       "status": "PASS",
-      "ms": 5
+      "ms": 4
     },
     {
       "id": "D-03",
       "area": "Admin",
       "title": "Churn radar lists high-risk members, scoped by branch",
       "status": "PASS",
-      "ms": 14
+      "ms": 12
     },
     {
       "id": "D-04",
       "area": "Admin",
       "title": "Churn nudge: own branch sent, other branch 403, unknown 404",
       "status": "PASS",
-      "ms": 17
+      "ms": 13
     },
     {
       "id": "D-05",
       "area": "Admin",
       "title": "Feature flag update by owner, validated and audited",
       "status": "PASS",
-      "ms": 36
+      "ms": 22
     },
     {
       "id": "D-06",
       "area": "Admin",
       "title": "Audit log: owner sees all, manager only own branch",
       "status": "PASS",
-      "ms": 12
+      "ms": 9
     },
     {
       "id": "D-07",
       "area": "Admin",
       "title": "CSV export: header, Bangla names, formula cells neutralised",
       "status": "PASS",
-      "ms": 242
+      "ms": 228
     },
     {
       "id": "D-08",
@@ -1352,21 +1353,21 @@
       "status": "BUG",
       "bug": "BUG-18",
       "detail": "no BOM: Excel opens the file as ANSI and Bangla names turn into mojibake",
-      "ms": 7
+      "ms": 6
     },
     {
       "id": "D-09",
       "area": "Admin",
       "title": "CSV export refused for members",
       "status": "PASS",
-      "ms": 3
+      "ms": 2
     },
     {
       "id": "L-01",
       "area": "Leads",
       "title": "Free-pass lead in Bangla reaches the Uttara desk",
       "status": "PASS",
-      "ms": 11
+      "ms": 10
     },
     {
       "id": "L-02",
@@ -1380,14 +1381,14 @@
       "area": "Notifications",
       "title": "Member inbox shows Bangla notifications",
       "status": "PASS",
-      "ms": 5
+      "ms": 4
     },
     {
       "id": "N-02",
       "area": "Notifications",
       "title": "Mark own notification read",
       "status": "PASS",
-      "ms": 9
+      "ms": 8
     },
     {
       "id": "N-03",
@@ -1396,7 +1397,7 @@
       "status": "BUG",
       "bug": "BUG-25",
       "detail": "status: expected 404, got 200",
-      "ms": 10
+      "ms": 8
     },
     {
       "id": "N-04",
@@ -1410,7 +1411,7 @@
       "area": "AI",
       "title": "Pricing question gets an answer from the mock provider",
       "status": "PASS",
-      "ms": 14
+      "ms": 3
     },
     {
       "id": "I-02",
@@ -1431,7 +1432,7 @@
       "area": "AI",
       "title": "Confirming a write action requires login",
       "status": "PASS",
-      "ms": 1
+      "ms": 0
     },
     {
       "id": "I-05",
@@ -1445,7 +1446,7 @@
       "area": "AI",
       "title": "Confirmed freeze through the assistant freezes the plan",
       "status": "PASS",
-      "ms": 9
+      "ms": 7
     },
     {
       "id": "I-07",
@@ -1454,21 +1455,21 @@
       "status": "BUG",
       "bug": "BUG-13",
       "detail": "assistant booked a 4th class: Booking completed: Boxing Conditioning — Status: CONFIRMED.",
-      "ms": 8
+      "ms": 7
     },
     {
       "id": "R-01",
       "area": "RBAC",
       "title": "All 26 protected routes return 401 without a token",
       "status": "PASS",
-      "ms": 12
+      "ms": 9
     },
     {
       "id": "R-02",
       "area": "RBAC",
       "title": "Member gets 403 on all 11 staff routes",
       "status": "PASS",
-      "ms": 29
+      "ms": 25
     }
   ]
 }

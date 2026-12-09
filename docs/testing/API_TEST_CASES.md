@@ -241,7 +241,7 @@ All IDs below start with `7e570000-0000-4000-8000-000000000`, followed by the la
 | U-28 | View KYC that doesn't exist | desk.gulshan | `GET /api/users/{mahbub}/kyc` | 404 | |
 | U-29 | Member anonymises themselves | lipi | `DELETE /api/users/{lipi}/anonymize`, then log in, then tap card TST-RFID-1032 | 200; then login 401; then the gate refuses | |
 | U-30 | Member anonymises someone else | tahmina | `DELETE /api/users/{mahbub}/anonymize` | 403 | |
-| U-31 | Manager anonymises a staff account | manager.gulshan | `DELETE /api/users/{desk.victim}/anonymize` | 403 | BUG-05 |
+| U-31 | Manager anonymises a staff account | manager.gulshan | `DELETE /api/users/{desk.victim}/anonymize` | 403 | BUG-05 (fixed) |
 | U-32 | Anonymise an unknown user | admin | `DELETE /api/users/<missing>/anonymize` | 404 | |
 
 ### Access: gate, overrides, cards, offline sync (39)
@@ -252,6 +252,7 @@ All IDs below start with `7e570000-0000-4000-8000-000000000`, followed by the la
 | --- | --- | --- | --- | --- | --- |
 | X-01 | Paid member enters | desk.gulshan | verify TST-RFID-1001 at G | `allowed:true`, `ALLOWED`; Gulshan `currentOccupancy` goes up by 1 (`GET /api/branches`) | |
 | X-02 | Anti-passback | desk.gulshan | the same tap again | `allowed:false`, reason mentions "Anti-passback" | |
+| X-40 | Exit tap | tahmina, then desk.gulshan | `POST /api/access/exit` `{branchId:G, cardUid:"TST-RFID-1001"}` as tahmina; as desk; again as desk | 403; 200 and occupancy −1; 409 (no open visit) | BUG-22 (fixed) |
 | X-03 | VIP roams | desk.gulshan | verify TST-RFID-1002 (Dhanmondi VIP) at G | ALLOWED | |
 | X-04 | Single-branch member at another branch | desk.gulshan | verify TST-RFID-1012 (Uttara) at G | `DENIED_WRONG_BRANCH` | |
 | X-05 | Overdue | desk.gulshan | verify TST-RFID-1003 at G | `DENIED_UNPAID`, reason mentions 3500 | |
@@ -314,6 +315,7 @@ All IDs below start with `7e570000-0000-4000-8000-000000000`, followed by the la
 | P-18 | Unknown payment method | rumana | `paymentMethod:"BITCOIN"` | 400 | |
 | P-19 | Desk sells at another branch | desk.gulshan | checkout `{userId:{pritom}}` | 403 | |
 | P-20 | Freeze, then try again | nusrat.f | `POST /api/billing/subscriptions/…833/freeze` `{days:7, reason:"গ্রামের বাড়ি যাচ্ছি"}`; tap TST-RFID-1023; freeze again | `FROZEN`; `DENIED_FROZEN`; 400 | |
+| P-36 | Desk ends a freeze early | nusrat.f, then desk.gulshan | `POST /api/billing/subscriptions/…833/unfreeze` as member; as desk; tap TST-RFID-1023; unfreeze again | 403; `PAID`; `ALLOWED`; 400 | BUG-23 (fixed) |
 | P-21 | Freeze length limits | rumana | `{days:2}`; `{days:31}` | 400; 400 | |
 | P-22 | Freeze someone else's plan | tahmina | freeze …814 (Nasrin's) | 403 | |
 | P-23 | Freeze an expired plan | tasnuva | freeze …837 `{days:30}` | 400 | BUG-07 |
@@ -328,7 +330,7 @@ All IDs below start with `7e570000-0000-4000-8000-000000000`, followed by the la
 | P-32 | 150% discount | admin | `PERCENTAGE` with `discountValue:150` | 400 | BUG-15 |
 | P-33 | Pause a campaign | admin | `PATCH /api/billing/campaigns/<new>` `{isActive:false}`; the same with the missing ID | 200 `isActive:false`; 404 | |
 | P-34 | Move a campaign's end date into the past | admin | `PATCH /api/billing/campaigns/…301` `{endDate: 30 days ago}` | 400 | BUG-15 |
-| P-35 | Sell a plan to a suspended member | desk.gulshan | checkout `{userId:{selim}}`, then `GET /api/users/{selim}` as admin | the status stays `SUSPENDED` | BUG-06 |
+| P-35 | Sell a plan to a suspended member | desk.gulshan | checkout `{userId:{selim}}`, then `GET /api/users/{selim}` as admin | the status stays `SUSPENDED` | BUG-06 (fixed) |
 
 ### Scheduling: classes, bookings, waitlist, attendance (27)
 
@@ -342,9 +344,9 @@ All IDs below start with `7e570000-0000-4000-8000-000000000`, followed by the la
 | S-06 | Cancel, which promotes the waitlist | tahmina, then rakibul | `DELETE /api/scheduling/bookings/…201`; then `GET /api/notifications` as rakibul | `promotedUserId` = {rakibul}; Rakibul has a `WAITLIST_PROMOTED` notification | |
 | S-07 | Fourth group class | mizan | book …111 | 409 | |
 | S-08 | PT booking uses a credit | tanvir | book …103, then check the subscription | 201; `remainingCredits` goes from 3 to 2 | |
-| S-09 | PT booking with no credits | farzana | book …104 | 402/403/409 | BUG-03 |
-| S-10 | Overdue member books | mahbub | book …102 | refused | BUG-04 |
-| S-11 | Member books at a branch they can't enter | sharmin | book …102 (Gulshan) | refused | BUG-04 |
+| S-09 | PT booking with no credits | farzana | book …104 | 402/403/409 | BUG-03 (fixed) |
+| S-10 | Overdue member books | mahbub | book …102 | refused | BUG-04 (fixed) |
+| S-11 | Member books at a branch they can't enter | sharmin | book …102 (Gulshan) | refused | BUG-04 (fixed) |
 | S-12 | Book a cancelled or unknown class | tahmina | book …113; book the missing ID | 404; 404 | |
 | S-13 | Trainer creates a class, then an overlapping one | trainer.jahid | `POST /api/scheduling/sessions` `{branchId:G, title:"[TEST] ডেডলিফট ক্লিনিক", type:"GROUP_CLASS", zoneName:"Studio C", start +10d 10:00, end 11:00, maxCapacity:6}`; then a second class starting 10 min after the first ends | 201; 409 (15-minute buffer) | |
 | S-14 | Trainer creates for someone else | trainer.jahid | `trainerId:` Arif; `branchId:D` | 403; 403 | |

@@ -77,6 +77,7 @@ export class SchedulingController {
     return this.schedulingService.deleteOrCancelSession(user, id, body);
   }
 
+  @Roles(UserRole.MEMBER)
   @Post('sessions/:id/book')
   bookSession(
     @CurrentUser() user: RequestAuthContext,

@@ -356,7 +356,7 @@ export class UsersService {
     const target = await withSystemRls(this.prisma, (tx) =>
       tx.user.findUnique({
         where: { id: userId },
-        select: { id: true, homeBranchId: true, kycDocumentUrl: true },
+        select: { id: true, role: true, homeBranchId: true, kycDocumentUrl: true },
       }),
     );
 
@@ -407,7 +407,7 @@ export class UsersService {
     const target = await withSystemRls(this.prisma, (tx) =>
       tx.user.findUnique({
         where: { id: userId },
-        select: { id: true, homeBranchId: true, kycDocumentUrl: true },
+        select: { id: true, role: true, homeBranchId: true, kycDocumentUrl: true },
       }),
     );
 
@@ -445,7 +445,7 @@ export class UsersService {
     const target = await withSystemRls(this.prisma, (tx) =>
       tx.user.findUnique({
         where: { id: userId },
-        select: { id: true, homeBranchId: true, kycDocumentUrl: true },
+        select: { id: true, role: true, homeBranchId: true, kycDocumentUrl: true },
       }),
     );
 
@@ -461,6 +461,13 @@ export class UsersService {
       actor.branchId !== target.homeBranchId
     ) {
       throw new ForbiddenException('Cross-branch anonymization forbidden');
+    }
+    // Managers erase members only; the owner account can only erase itself (BUG-05).
+    if (actor.role === UserRole.BRANCH_MANAGER && target.role !== UserRole.MEMBER) {
+      throw new ForbiddenException('Branch managers can only anonymize members');
+    }
+    if (target.role === UserRole.SUPER_ADMIN && actor.userId !== target.id) {
+      throw new ForbiddenException('Cannot anonymize an owner account');
     }
 
     this.authService.revokeAllUserTokens(target.id);

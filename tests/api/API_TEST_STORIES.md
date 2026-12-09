@@ -212,7 +212,7 @@ Check full PII erasure, credential revocation, financial record retention, and r
 | --- | --- | --- | --- |
 | U-29 | Send `DELETE /users/:id/anonymize` as self. Check HTTP 200, blocked login/RFID, wiped PII/PAR-Q/KYC file, revoked tokens, and kept paid `Transaction` rows. | PASS (UPDATE) | Data Sec §6 |
 | U-30 | Send `DELETE /users/:id/anonymize` for another member. The API returns HTTP 403. | PASS | |
-| U-31 | Send `DELETE /users/:id/anonymize` for a staff account as branch manager. The API returns HTTP 403. | BUG | BUG-05 |
+| U-31 | Send `DELETE /users/:id/anonymize` for a staff account as branch manager. The API returns HTTP 403. | PASS | BUG-05 (fixed) |
 | U-32 | Send `DELETE /users/:id/anonymize` with an unknown user ID. The API returns HTTP 404. | PASS | |
 | U-41 | Send `DELETE /users/:id/anonymize` targeting `SUPER_ADMIN` as `BRANCH_MANAGER`. The API returns HTTP 403. | PLANNED | BUG-05 |
 
@@ -230,6 +230,7 @@ Check occupancy changes, anti-passback, roaming, payment grace, off-peak hours, 
 | --- | --- | --- | --- |
 | X-01 | Send `POST /access/verify` for a paid member. The API allows entry and increases branch occupancy by 1. | PASS | |
 | X-02 | Tap the same card again within 30 minutes. The API denies entry with `DENIED_ANTI_PASSBACK` and an anti-passback reason. | PASS (UPDATE) | BUG-29 |
+| X-40 | Check a member out with `POST /access/exit`. A member caller gets HTTP 403; desk gets 200 and occupancy drops by 1; a second exit returns HTTP 409. | PASS | BUG-22 (fixed) |
 | X-03 | Tap a VIP roaming member card at another branch. The API returns `ALLOWED`. | PASS | |
 | X-04 | Tap a single-branch member card at another branch. The API returns `DENIED_WRONG_BRANCH`. | PASS | |
 | X-05 | Tap an overdue member card. The API returns `DENIED_UNPAID` with the due amount. | PASS | |
@@ -338,7 +339,7 @@ Check plan purchases, payment method guards, promo limits, concurrency, family d
 | P-17 | Checkout with `MOCK_BKASH` and an unknown `planId`. The API returns HTTP 404. | PASS (UPDATE) | PRD §3 |
 | P-18 | Checkout with an unsupported payment method (`BITCOIN`). The API returns HTTP 400. | PASS | |
 | P-19 | Checkout for another branch's member as front desk. The API returns HTTP 403. | PASS | |
-| P-35 | Send checkout or IPN for a `SUSPENDED` or `INACTIVE` (anonymised) user. The API rejects the payment (400/403/409) and does not reactivate the account. | BUG (UPDATE) | BUG-06 |
+| P-35 | Send checkout or IPN for a `SUSPENDED` or `INACTIVE` (anonymised) user. The API rejects the payment (400/403/409) and does not reactivate the account. | PASS | BUG-06 (fixed) |
 | P-36 | Send `POST /billing/checkout` with `paymentMethod = CASH` or `isPartialPayment = true` as a member. The API returns HTTP 403. | PLANNED | PRD §3 |
 | P-37 | Purchase a PT Pack (sets session credits), a Day Pass (1-day validity), and a split payment across two methods. The API clears each purchase accurately. | PLANNED | PRD FR-4 |
 | P-38 | Send two concurrent checkouts using the same single-use promo code. Exactly 1 succeeds (`201`) and the second returns HTTP 409. | PLANNED | Security Stage 2 |
@@ -372,6 +373,7 @@ Check freeze limits, date extensions, expired-plan blocks, and unfreeze recovery
 | Case | Test Step and Expected Result | Status | Bug / Ref |
 | --- | --- | --- | --- |
 | P-20 | Freeze own plan for 7 days, tap the gate, then freeze again. Status becomes `FROZEN`, `frozenUntil` and `endDate` shift by 7 days, gate denies entry, and second freeze returns HTTP 400. | PASS (UPDATE) | PRD FR-4 |
+| P-36 | End a freeze early with `POST /billing/subscriptions/:id/unfreeze`. A member gets HTTP 403; desk gets the plan back to `PAID`, the gate allows entry, and a second call returns HTTP 400. | PASS | BUG-23 (fixed) |
 | P-21 | Request a freeze of 2 days and a freeze of 31 days. The API returns HTTP 400 for both. | PASS | |
 | P-22 | Freeze another member's subscription as a member. The API returns HTTP 403. | PASS | |
 | P-23 | Freeze an already-expired subscription for 30 days. The API rejects the request with HTTP 400. | BUG | BUG-07 |
@@ -433,9 +435,9 @@ Check waitlists, parallel booking races, class caps, PT credits, and active memb
 | S-06 | Cancel a confirmed seat in the full class. The API promotes waitlist `#1` and sends a `WAITLIST_PROMOTED` notification. | PASS | |
 | S-07 | Book a 4th upcoming group class as a member who holds 3. The API returns HTTP 409. | PASS | |
 | S-08 | Book a PT session as a member with 3 credits. The API returns HTTP 201 and reduces `remainingCredits` to 2. | PASS | |
-| S-09 | Book a PT session as a member with 0 credits and as a member with no PT pack. The API rejects both with HTTP 402, 403, or 409. | BUG (UPDATE) | BUG-03 |
-| S-10 | Book a class as overdue, expired, frozen, or staff accounts. The API rejects each ineligible booking with HTTP 402, 403, or 409. | BUG (UPDATE) | BUG-04 |
-| S-11 | Book a class at another branch as a single-branch member. The API rejects the booking with HTTP 403 or 409. | BUG (UPDATE) | BUG-04 |
+| S-09 | Book a PT session as a member with 0 credits and as a member with no PT pack. The API rejects both with HTTP 402, 403, or 409. | PASS | BUG-03 (fixed) |
+| S-10 | Book a class as overdue, expired, frozen, or staff accounts. The API rejects each ineligible booking with HTTP 402, 403, or 409. | PASS | BUG-04 (fixed) |
+| S-11 | Book a class at another branch as a single-branch member. The API rejects the booking with HTTP 403 or 409. | PASS | BUG-04 (fixed) |
 | S-12 | Book a cancelled class and an unknown session ID. The API returns HTTP 404 for both. | PASS | |
 | S-28 | Send 10 parallel bookings for a session with `maxCapacity = 1`. Exactly 1 gets `CONFIRMED` and 9 get `WAITLISTED` (`1` to `9`); cancelling promotes `#1`. | JEST | Security Stage 2 |
 | S-31 | Cancel a confirmed PT booking as a member, and promote waitlist `#1` into a PT session. Cancel refunds 1 PT credit; promotion deducts 1 PT credit. | PLANNED | BUG-31 |

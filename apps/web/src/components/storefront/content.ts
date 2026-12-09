@@ -15,6 +15,15 @@ export const VALUE_POINTS = [
   'Coached floors',
 ] as const;
 
+// Hero reel order. `media` names files in public/videos/hero and public/images/hero:
+// <media>-wide.* is a 4:3 centre crop for landscape screens, <media>-tall.* the full portrait clip.
+export const HERO_REELS = [
+  { key: 'all', label: 'All clubs', media: 'intro', code: null },
+  { key: 'gulshan', label: 'Gulshan-1', media: 'gulshan', code: BRANCH_CODES.GULSHAN },
+  { key: 'dhanmondi', label: 'Dhanmondi', media: 'dhanmondi', code: BRANCH_CODES.DHANMONDI },
+  { key: 'uttara', label: 'Uttara', media: 'uttara', code: BRANCH_CODES.UTTARA },
+] as const;
+
 // Portrait photos for the tall club panels. Which club each was shot at is unconfirmed, so alt text stays generic.
 export const BRANCH_IMAGES: Record<string, { src: string; alt: string }> = {
   [BRANCH_CODES.GULSHAN]: { src: '/images/power-rack-detail.jpg', alt: 'Matte-black and crimson power rack' },

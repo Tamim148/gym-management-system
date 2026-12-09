@@ -8,6 +8,7 @@ import {
   UserRole,
 } from '@vintage/shared';
 import { withSystemRls } from '../../common/rls-utils';
+import { thawSubscription } from '../../common/thaw-subscription';
 import { PrismaService } from '../../prisma/prisma.service';
 import { NotificationsService } from './notifications.service';
 
@@ -54,6 +55,53 @@ export class NotificationCronService {
           payload: `Your ${sub.plan.name} membership expires on ${sub.endDate.toDateString()}. Renew early to avoid turnstile interruption.`,
         });
       }
+    }
+  }
+
+  /**
+   * Hourly job: closes visits left open past 4 h (no exit tap), then sets each branch's
+   * occupancy to its open-visit count so the busy meter recovers (BUG-22).
+   * shortcut: assumes no visit runs past 4 h and stamps checkout at job time; use real exit readers when installed.
+   */
+  @Cron('30 * * * *')
+  async reconcileOccupancy(): Promise<void> {
+    const openStatuses = [EntryStatus.ALLOWED, EntryStatus.MANUAL_OVERRIDE];
+    const now = new Date();
+    await withSystemRls(this.prisma, async (tx) => {
+      await tx.attendanceLog.updateMany({
+        where: {
+          checkedOutAt: null,
+          entryStatus: { in: openStatuses },
+          scannedAt: { lt: new Date(now.getTime() - 4 * 3_600_000) },
+        },
+        data: { checkedOutAt: now },
+      });
+      const branches = await tx.branch.findMany({ select: { id: true } });
+      for (const b of branches) {
+        const open = await tx.attendanceLog.count({
+          where: { branchId: b.id, checkedOutAt: null, entryStatus: { in: openStatuses } },
+        });
+        await tx.branch.update({ where: { id: b.id }, data: { currentOccupancy: open } });
+      }
+    });
+  }
+
+  /**
+   * Hourly job: ends freezes whose frozenUntil has passed, so the gate lets the member back in (BUG-23).
+   */
+  @Cron('0 * * * *')
+  async endExpiredFreezes(): Promise<void> {
+    const now = new Date();
+    const due = await withSystemRls(this.prisma, (tx) =>
+      tx.subscription.findMany({
+        where: { paymentStatus: PaymentStatus.FROZEN, frozenUntil: { lte: now } },
+      }),
+    );
+    for (const sub of due) {
+      await withSystemRls(this.prisma, (tx) => thawSubscription(tx, sub, now));
+    }
+    if (due.length > 0) {
+      this.logger.log(`Ended ${due.length} expired freeze(s).`);
     }
   }
 

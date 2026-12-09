@@ -9,6 +9,8 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  AccessExitDto,
+  AccessExitSchema,
   AccessVerifyDto,
   AccessVerifySchema,
   ManualOverrideDto,
@@ -37,6 +39,14 @@ export class AccessController {
     @Body(new ZodValidationPipe(AccessVerifySchema)) dto: AccessVerifyDto,
   ) {
     return this.accessService.verifyAccess(dto);
+  }
+
+  @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_MANAGER, UserRole.FRONT_DESK)
+  @UseGuards(BranchScopeGuard)
+  @Post('exit')
+  @HttpCode(HttpStatus.OK)
+  recordExit(@Body(new ZodValidationPipe(AccessExitSchema)) dto: AccessExitDto) {
+    return this.accessService.recordExit(dto);
   }
 
   @Get('qr-pass')

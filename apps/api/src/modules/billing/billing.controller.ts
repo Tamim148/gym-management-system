@@ -60,6 +60,15 @@ export class BillingController {
     return this.billingService.freezeSubscription(user, id, dto);
   }
 
+  @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_MANAGER, UserRole.FRONT_DESK)
+  @Post('subscriptions/:id/unfreeze')
+  unfreezeSubscription(
+    @CurrentUser() user: RequestAuthContext,
+    @Param('id') id: string,
+  ) {
+    return this.billingService.unfreezeSubscription(user, id);
+  }
+
   @Post('checkout')
   checkout(
     @CurrentUser() user: RequestAuthContext,

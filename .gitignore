@@ -32,3 +32,6 @@ Thumbs.db
 
 # Local PGlite database (npm run db:local)
 .pglite/
+
+# Original, unconverted media (large; converted copies live in apps/web/public)
+apps/web/media-src/

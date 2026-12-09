@@ -113,7 +113,7 @@ export const OnboardMemberSchema = z.object({
   emergencyContact: z.string().trim().max(120).optional(),
   primaryPayerId: z.string().uuid().optional(),
   cardUid: z.string().trim().min(4).max(40).optional(),
-  parqData: z.record(z.unknown()).optional(),
+  parqData: z.record(z.string(), z.unknown()).optional(),
 });
 export type OnboardMemberDto = z.infer<typeof OnboardMemberSchema>;
 

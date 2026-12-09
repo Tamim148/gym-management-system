@@ -4,6 +4,16 @@ A simple, plain-language record of every Git push across any branch (newest upda
 
 ---
 
+## 2026-12-10 — CI Dependency Security Audit Fixes
+
+- **Branch Pushed:** `pikachu`
+- **What Changed:**
+  - **Dependency Security Fixes:** Cleared all critical and high npm audit advisories so the GitHub Actions CI security gate (`npm audit --audit-level=high`) passes. Upgraded `sharp` to `^0.35.6`, upgraded `zod` to `^4.6.7`, added npm `overrides` for `ws` (`>=8.22.3`) and `postcss` (`>=8.5.23`), and ran `npm audit fix` for `cross-spawn`, `deepmerge-ts`, and `effect`.
+  - **Zod v4 Compatibility:** Updated `z.record(z.string(), z.unknown())` in `packages/shared/src/dtos.ts` and switched `ZodValidationPipe` to `ZodType` and `error.issues`.
+- **Status:** `npm audit --audit-level=high` (0 critical, 0 high), `npx prisma validate`, `npm run lint`, `npm run build`, and all 31 Jest tests (23 unit + 8 E2E) passed.
+
+---
+
 ## 2026-12-10 — High-Severity API Fixes (BUG-03 to BUG-06, BUG-22, BUG-23) & Hero Video Reel
 
 - **Branch Pushed:** `pikachu`

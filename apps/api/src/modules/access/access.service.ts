@@ -8,6 +8,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  AccessExitDto,
   AccessVerifyDto,
   AccessVerifyResult,
   AuditAction,
@@ -27,6 +28,7 @@ import {
   UserStatus,
 } from '@vintage/shared';
 import { CryptoService } from '../../common/crypto.service';
+import { membershipDenial } from '../../common/membership-eligibility';
 import { SYSTEM_RLS_CONTEXT, withSystemRls, withTxRls } from '../../common/rls-utils';
 import { assertSameBranch, resolveBranchFilter } from '../../common/branch-scope';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -195,52 +197,12 @@ export class AccessService {
       let entryStatus: EntryStatus = EntryStatus.ALLOWED;
       let reason = 'Access granted';
 
-      if (cardInvalidReason) {
-        entryStatus = EntryStatus.DENIED_EXPIRED;
-        reason = cardInvalidReason;
-      } else if (
-        user.status === UserStatus.FROZEN ||
-        user.status === UserStatus.SUSPENDED ||
-        user.status === UserStatus.INACTIVE ||
-        latestSub?.paymentStatus === PaymentStatus.FROZEN
-      ) {
-        entryStatus = EntryStatus.DENIED_FROZEN;
-        reason = 'Membership or account is currently frozen/suspended';
-      } else if (
-        !latestSub ||
-        latestSub.paymentStatus === PaymentStatus.CANCELLED ||
-        latestSub.endDate.getTime() < scanTime.getTime()
-      ) {
-        entryStatus = EntryStatus.DENIED_EXPIRED;
-        reason = latestSub
-          ? 'Membership subscription has expired'
-          : 'No active membership subscription found';
-      } else if (latestSub.paymentStatus === PaymentStatus.OVERDUE) {
-        entryStatus = EntryStatus.DENIED_UNPAID;
-        reason = `Outstanding dues of ${latestSub.dueAmountBdt} BDT`;
-      } else if (
-        latestSub.paymentStatus === PaymentStatus.PARTIAL &&
-        scanTime.getTime() - latestSub.startDate.getTime() >
-          BUSINESS_RULES.PARTIAL_PAYMENT_GRACE_DAYS * 86_400_000
-      ) {
-        entryStatus = EntryStatus.DENIED_UNPAID;
-        reason = `Partial payment 7-day grace expired (${latestSub.dueAmountBdt} BDT due)`;
-      } else if (
-        !latestSub.plan.roamingEnabled &&
-        user.homeBranchId !== dto.branchId
-      ) {
-        entryStatus = EntryStatus.DENIED_WRONG_BRANCH;
-        reason = 'Plan does not include multi-branch roaming';
-      } else if (latestSub.plan.offPeakOnly) {
-        const dhakaHour = (scanTime.getUTCHours() + 6) % 24;
-        const startHour =
-          latestSub.plan.offPeakStartHour ?? BUSINESS_RULES.OFF_PEAK_START_HOUR;
-        const endHour =
-          latestSub.plan.offPeakEndHour ?? BUSINESS_RULES.OFF_PEAK_END_HOUR;
-        if (dhakaHour < startHour || dhakaHour >= endHour) {
-          entryStatus = EntryStatus.DENIED_EXPIRED;
-          reason = `Off-peak plan valid ${startHour}:00–${endHour}:00 Dhaka time`;
-        }
+      const denial = cardInvalidReason
+        ? { entryStatus: EntryStatus.DENIED_EXPIRED, reason: cardInvalidReason }
+        : membershipDenial(user, latestSub, dto.branchId, scanTime);
+      if (denial) {
+        entryStatus = denial.entryStatus;
+        reason = denial.reason;
       }
 
       if (entryStatus === EntryStatus.ALLOWED && !dto.syncedFromEdge) {
@@ -345,6 +307,55 @@ export class AccessService {
         scannedAt: scanTime.toISOString(),
       };
     }
+  }
+
+  /** Exit tap or desk check-out: closes the open visit and frees the spot (BUG-22). */
+  async recordExit(dto: AccessExitDto) {
+    let userId = dto.userId;
+    if (dto.cardUid) {
+      const card = await withSystemRls(this.prisma, (tx) =>
+        tx.accessCard.findUnique({ where: { cardUid: dto.cardUid!.trim() } }),
+      );
+      if (!card) {
+        throw new NotFoundException('Unknown RFID card');
+      }
+      userId = card.userId;
+    }
+
+    const branch = await withTxRls(
+      this.prisma,
+      async (tx) => {
+        // One person leaves, so -1; stale extra visits are closed too and reconcileOccupancy fixes any overcount.
+        const closed = await tx.attendanceLog.updateMany({
+          where: {
+            userId,
+            branchId: dto.branchId,
+            entryStatus: { in: [EntryStatus.ALLOWED, EntryStatus.MANUAL_OVERRIDE] },
+            checkedOutAt: null,
+          },
+          data: { checkedOutAt: new Date() },
+        });
+        if (closed.count === 0) {
+          throw new ConflictException('No open visit at this branch');
+        }
+        await tx.branch.updateMany({
+          where: { id: dto.branchId, currentOccupancy: { gt: 0 } },
+          data: { currentOccupancy: { decrement: 1 } },
+        });
+        return tx.branch.findUniqueOrThrow({
+          where: { id: dto.branchId },
+          select: { id: true, currentOccupancy: true, maxOccupancy: true },
+        });
+      },
+      { ...SYSTEM_RLS_CONTEXT, branchId: dto.branchId },
+    );
+
+    this.realtime.emitOccupancyUpdate(dto.branchId, {
+      branchId: branch.id,
+      currentOccupancy: branch.currentOccupancy,
+      maxOccupancy: branch.maxOccupancy,
+    });
+    return { checkedOut: true, userId, ...branch };
   }
 
   async manualOverride(actor: RequestAuthContext, dto: ManualOverrideDto) {

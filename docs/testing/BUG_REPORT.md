@@ -24,10 +24,10 @@
 | --- | --- | --- | --- | --- |
 | [BUG-01](#bug-01) | Critical (fixed 2026-12-09) | Access, Facility | Any logged-in member can open the gate or another member's locker with someone else's card UID | X-22, F-05 |
 | [BUG-02](#bug-02) | Critical* (fixed 2026-12-09) | Billing | Checkout gives the client the signature that marks a payment as paid | P-16 |
-| [BUG-03](#bug-03) | High | Scheduling | PT sessions can be booked with 0 credits, i.e. for free | S-09 |
-| [BUG-04](#bug-04) | High | Scheduling | Booking checks no membership: overdue, expired, frozen and wrong-branch members can book | S-10, S-11 |
-| [BUG-05](#bug-05) | High | Users | A branch manager can permanently anonymise staff, including the owner | U-31 |
-| [BUG-06](#bug-06) | High | Billing | Selling a plan reactivates SUSPENDED and anonymised (INACTIVE) accounts | P-35 |
+| [BUG-03](#bug-03) | High (fixed 2026-12-09) | Scheduling | PT sessions can be booked with 0 credits, i.e. for free | S-09 |
+| [BUG-04](#bug-04) | High (fixed 2026-12-09) | Scheduling | Booking checks no membership: overdue, expired, frozen and wrong-branch members can book | S-10, S-11 |
+| [BUG-05](#bug-05) | High (fixed 2026-12-09) | Users | A branch manager can permanently anonymise staff, including the owner | U-31 |
+| [BUG-06](#bug-06) | High (fixed 2026-12-09) | Billing | Selling a plan reactivates SUSPENDED and anonymised (INACTIVE) accounts | P-35 |
 | [BUG-07](#bug-07) | Medium | Billing | Freezing an expired plan pushes its end date into the future | P-23 |
 | [BUG-08](#bug-08) | Medium | Billing | Failed and pending payments use up promo-code redemptions | P-09 |
 | [BUG-09](#bug-09) | Medium | Scheduling | Cancelling any class refunds a PT credit to anyone with a PT pack | S-22 |
@@ -43,8 +43,8 @@
 | [BUG-19](#bug-19) | Low | Users | A family "primary payer" can be staff, a dependent, or at another branch | U-23 |
 | [BUG-20](#bug-20) | Low | Billing | The public campaign list shows paused and expired codes and redemption counts | P-02 |
 | [BUG-21](#bug-21) | Low | Access | Offline taps on unknown cards are not recorded, so every replay reprocesses them | X-34 |
-| [BUG-22](#bug-22) | High | Access | Occupancy only ever goes up: there is no check-out and no capacity limit | code review, X-01 |
-| [BUG-23](#bug-23) | High | Billing | Frozen plans never unfreeze: no job or endpoint ends a freeze | code review |
+| [BUG-22](#bug-22) | High (fixed 2026-12-09) | Access | Occupancy only ever goes up: there is no check-out and no capacity limit | code review, X-01 |
+| [BUG-23](#bug-23) | High (fixed 2026-12-09) | Billing | Frozen plans never unfreeze: no job or endpoint ends a freeze | code review |
 | [BUG-24](#bug-24) | Low | Auth | Access tokens keep working for up to 15 min after logout | A-24 |
 | [BUG-25](#bug-25) | Low | Notifications | Marking someone else's notification as read returns success | N-03 |
 | [BUG-26](#bug-26) | Medium | Leads | Free-pass leads are never stored, and are silently lost if the branch has no active staff | code review, L-01 |
@@ -148,6 +148,8 @@ These were suspected while reading the code, and the run shows they work:
 
 **PT sessions can be booked with no credits**
 
+**Status:** Fixed 2026-12-09. For `PERSONAL_TRAINING`, booking (and joining the waitlist) needs a PAID/PARTIAL session pack with credits; otherwise 409.
+
 **Endpoint:** `POST /api/scheduling/sessions/:id/book`
 
 **Test:** S-09
@@ -168,6 +170,8 @@ These were suspected while reading the code, and the run shows they work:
 ### BUG-04
 
 **Booking checks no membership at all**
+
+**Status:** Fixed 2026-12-09. `bookSession` runs the same membership check as the gate (`common/membership-eligibility.ts`), judged at the class start time, and returns 403. The booking route is `@Roles(MEMBER)`.
 
 **Endpoint:** `POST /api/scheduling/sessions/:id/book`
 
@@ -193,6 +197,8 @@ These were suspected while reading the code, and the run shows they work:
 
 **A branch manager can anonymise staff, including the owner**
 
+**Status:** Fixed 2026-12-09. A branch manager may only anonymise `MEMBER` accounts; a `SUPER_ADMIN` account can only be anonymised by itself.
+
 **Endpoint:** `DELETE /api/users/:id/anonymize`
 
 **Test:** U-31
@@ -214,6 +220,8 @@ These were suspected while reading the code, and the run shows they work:
 ### BUG-06
 
 **Selling a plan reactivates suspended and anonymised accounts**
+
+**Status:** Fixed 2026-12-09. Checkout refuses SUSPENDED and INACTIVE accounts (403). A cleared payment (checkout or IPN) only moves `FROZEN` back to `ACTIVE`.
 
 **Endpoints:**
 - `POST /api/billing/checkout`
@@ -238,6 +246,8 @@ These were suspected while reading the code, and the run shows they work:
 ### BUG-22
 
 **Occupancy only goes up**
+
+**Status:** Fixed 2026-12-09. New `POST /api/access/exit` (desk, manager, owner; branch-scoped) with `cardUid` or `userId` closes the open visit and decrements occupancy. Hourly `reconcileOccupancy` closes visits open more than 4 h and sets each branch to its open-visit count. Not done: whether a full gym denies entry (owner decision).
 
 **Endpoints:**
 - `POST /api/access/verify`
@@ -264,6 +274,8 @@ These were suspected while reading the code, and the run shows they work:
 ### BUG-23
 
 **Frozen plans never unfreeze**
+
+**Status:** Fixed 2026-12-09. Hourly `endExpiredFreezes` ends freezes past `frozenUntil`. New `POST /api/billing/subscriptions/:id/unfreeze` (desk, manager, owner) ends one early and takes the unused days back off `endDate`. Status returns to PAID, or PARTIAL if dues remain.
 
 **Found by:** code review.
 

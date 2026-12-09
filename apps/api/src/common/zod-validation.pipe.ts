@@ -1,9 +1,9 @@
 import { BadRequestException, Injectable, PipeTransform } from '@nestjs/common';
-import { ZodError, ZodObject, ZodTypeAny } from 'zod';
+import { ZodError, ZodObject, ZodType } from 'zod';
 
 @Injectable()
 export class ZodValidationPipe<T = unknown> implements PipeTransform {
-  constructor(private readonly schema: ZodTypeAny) {}
+  constructor(private readonly schema: ZodType) { }
 
   transform(value: unknown): T {
     try {
@@ -13,9 +13,9 @@ export class ZodValidationPipe<T = unknown> implements PipeTransform {
     } catch (error) {
       if (error instanceof ZodError) {
         throw new BadRequestException({
-          message: error.errors[0]?.message || 'Validation failed',
+          message: error.issues[0]?.message || 'Validation failed',
           errorCode: 'VALIDATION_ERROR',
-          details: error.errors.map((issue) => ({
+          details: error.issues.map((issue) => ({
             path: issue.path.join('.'),
             code: issue.code,
             message: issue.message,

@@ -363,7 +363,7 @@ async function main() {
   });
   await t('U-31', 'Users', 'Branch manager cannot anonymise a staff account', async () => {
     expect(await del(`/users/${pid('desk.victim')}/anonymize`, undefined, { as: 'manager.gulshan' }), 403);
-  }, 'BUG-05');
+  });
   await t('U-32', 'Users', 'Anonymise unknown user is 404', async () => {
     expect(await del(`/users/${MISSING_ID}/anonymize`, undefined, { as: 'admin' }), 404);
   });
@@ -380,6 +380,13 @@ async function main() {
     const r = expect(await verify('TST-RFID-1001', B.G), 200);
     eq(r.json.allowed, false, 'allowed');
     ok(/Anti-passback/.test(r.json.reason), `reason was "${r.json.reason}"`);
+  });
+  await t('X-40', 'Access', 'Exit tap closes the visit and occupancy goes down by 1 (BUG-22)', async () => {
+    expect(await post('/access/exit', { branchId: B.G, cardUid: 'TST-RFID-1001' }, { as: 'tahmina' }), 403, 'member: ');
+    const before = await occupancy(B.G);
+    expect(await post('/access/exit', { branchId: B.G, cardUid: 'TST-RFID-1001' }, { as: 'desk.gulshan' }), 200);
+    eq(await occupancy(B.G), before - 1, 'occupancy');
+    expect(await post('/access/exit', { branchId: B.G, cardUid: 'TST-RFID-1001' }, { as: 'desk.gulshan' }), 409, 'second exit: ');
   });
   const gateCase = async (id: string, title: string, card: string, branch: string, allowed: boolean, status: string, reason?: RegExp) =>
     t(id, 'Access', title, async () => {
@@ -624,6 +631,13 @@ async function main() {
     eq(gate.json.entryStatus, 'DENIED_FROZEN', 'gate');
     expect(await post(`/billing/subscriptions/${subId('nusrat.f')}/freeze`, { days: 7 }, { as: 'nusrat.f' }), 400, 'second freeze: ');
   });
+  await t('P-36', 'Billing', 'Desk ends a freeze early; member is back in at the gate (BUG-23)', async () => {
+    expect(await post(`/billing/subscriptions/${subId('nusrat.f')}/unfreeze`, {}, { as: 'nusrat.f' }), 403, 'member: ');
+    const r = expect(await post(`/billing/subscriptions/${subId('nusrat.f')}/unfreeze`, {}, { as: 'desk.gulshan' }), 201);
+    eq(r.json.paymentStatus, 'PAID', 'paymentStatus');
+    eq(expect(await verify('TST-RFID-1023', B.G), 200).json.entryStatus, 'ALLOWED', 'gate');
+    expect(await post(`/billing/subscriptions/${subId('nusrat.f')}/unfreeze`, {}, { as: 'desk.gulshan' }), 400, 'not frozen: ');
+  });
   await t('P-21', 'Billing', 'Freeze length must be 3–30 days', async () => {
     expect(await post(`/billing/subscriptions/${subId('rumana')}/freeze`, { days: 2 }, { as: 'rumana' }), 400, '2 days: ');
     expect(await post(`/billing/subscriptions/${subId('rumana')}/freeze`, { days: 31 }, { as: 'rumana' }), 400, '31 days: ');
@@ -683,7 +697,7 @@ async function main() {
     await post('/billing/checkout', { userId: pid('selim'), planId: PLANS.STD, paymentMethod: 'CASH' }, { as: 'desk.gulshan' });
     const u = expect(await get(`/users/${pid('selim')}`, { as: 'admin' }), 200);
     eq(u.json.status, 'SUSPENDED', 'status after checkout');
-  }, 'BUG-06');
+  });
 
   // ============================================================ SCHEDULING
   await t('S-01', 'Scheduling', 'Class list shows counts and hides cancelled classes', async () => {
@@ -725,13 +739,13 @@ async function main() {
   });
   await t('S-09', 'Scheduling', 'PT booking with 0 credits is refused', async () => {
     expect(await post(`/scheduling/sessions/${SESSIONS.ptJahid2}/book`, undefined, { as: 'farzana' }), [402, 403, 409]);
-  }, 'BUG-03');
+  });
   await t('S-10', 'Scheduling', 'A member with overdue dues cannot book classes', async () => {
     expect(await post(`/scheduling/sessions/${SESSIONS.offPeak}/book`, undefined, { as: 'mahbub' }), [402, 403, 409]);
-  }, 'BUG-04');
+  });
   await t('S-11', 'Scheduling', 'A single-branch member cannot book at a branch they cannot enter', async () => {
     expect(await post(`/scheduling/sessions/${SESSIONS.offPeak}/book`, undefined, { as: 'sharmin' }), [403, 409]);
-  }, 'BUG-04');
+  });
   await t('S-12', 'Scheduling', 'Booking a cancelled or unknown class is 404', async () => {
     expect(await post(`/scheduling/sessions/${SESSIONS.cancelled}/book`, undefined, { as: 'tahmina' }), 404, 'cancelled: ');
     expect(await post(`/scheduling/sessions/${MISSING_ID}/book`, undefined, { as: 'tahmina' }), 404, 'unknown: ');

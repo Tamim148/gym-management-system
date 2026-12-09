@@ -4,6 +4,29 @@ A simple, plain-language record of every Git push across any branch (newest upda
 
 ---
 
+## 2026-12-10 — CI Dependency Security Audit Fixes
+
+- **Branch Pushed:** `pikachu`
+- **What Changed:**
+  - **Dependency Security Fixes:** Cleared all critical and high npm audit advisories so the GitHub Actions CI security gate (`npm audit --audit-level=high`) passes. Upgraded `sharp` to `^0.35.6`, upgraded `zod` to `^4.6.7`, added npm `overrides` for `ws` (`>=8.22.3`) and `postcss` (`>=8.5.23`), and ran `npm audit fix` for `cross-spawn`, `deepmerge-ts`, and `effect`.
+  - **Zod v4 Compatibility:** Updated `z.record(z.string(), z.unknown())` in `packages/shared/src/dtos.ts` and switched `ZodValidationPipe` to `ZodType` and `error.issues`.
+- **Status:** `npm audit --audit-level=high` (0 critical, 0 high), `npx prisma validate`, `npm run lint`, `npm run build`, and all 31 Jest tests (23 unit + 8 E2E) passed.
+
+---
+
+## 2026-12-10 — High-Severity API Fixes (BUG-03 to BUG-06, BUG-22, BUG-23) & Hero Video Reel
+
+- **Branch Pushed:** `pikachu`
+- **What Changed:**
+  - **Booking & Membership Rules (BUG-03, BUG-04):** Shared gate membership checks (`membership-eligibility.ts`) now apply to class booking, restricted booking to `MEMBER` accounts, and required active PT pack credits for personal-training sessions.
+  - **User & Billing Safety (BUG-05, BUG-06):** Branch managers can only anonymise member accounts (and `SUPER_ADMIN` can only be anonymised by self). Checkout now refuses `SUSPENDED` and `INACTIVE` accounts, and cleared payments only reactivate `FROZEN` accounts.
+  - **Exit Tracking & Auto-Unfreeze (BUG-22, BUG-23):** Added `POST /api/access/exit` and an hourly occupancy reconciliation cron, plus `POST /api/billing/subscriptions/:id/unfreeze`, `thaw-subscription.ts`, and an hourly auto-unfreeze cron.
+  - **Storefront Hero Reel & PWA Cache:** Added responsive branch hero videos/posters (`public/videos/hero/`, `public/images/hero/`), ignored raw `apps/web/media-src/`, switched unhashed media in `sw.js` (`va-gym-static-v3`) to network-first, and disabled service-worker caching during local dev.
+  - **Tests & QA Docs:** Updated `tests/api/*`, `docs/testing/*`, and fixed `concurrency-booking.e2e-spec.ts` for the new membership check (`183/203` live API tests passing, `0` failures, `20` remaining bugs).
+- **Status:** Full lint, production builds (`shared`, `api`, and all 16 web routes), 23 unit tests, and 8 E2E Jest tests passed.
+
+---
+
 ## 2026-12-09 — Critical Security Fixes (BUG-01 & BUG-02) & Storefront Hero Fix
 
 - **Branch Pushed:** `pikachu`

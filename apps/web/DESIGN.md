@@ -105,7 +105,7 @@ Neutral tokens are roles, not fixed colours. `[data-theme='light']` flips them; 
 
 ## Layout
 
-- Storefront: full-bleed photo sections, content max-width about 72rem, with 96px vertical rhythm between sections.
+- Storefront: a full-viewport video hero, then full-bleed photo sections, content max-width about 72rem, with 96px vertical rhythm between sections.
 - Portals: sticky header, then a `max-w-2xl` (member) to `max-w-5xl` (trainer) column. Desk and admin use the PortalShell with a dark sidebar.
 - Member PWA: a fixed bottom nav with an elevated centre "Pass" button. Content pads 7rem at the bottom to clear it.
 - Touch targets are at least 44px (`min-h-11`), and 48px for primary controls.
@@ -120,7 +120,8 @@ Two curves, both in `@theme`: `ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`) for 
 
 - **Press:** every `Button` scales to 0.97 over 150ms (`motion-safe:` only).
 - **Hover:** Tailwind v4 applies `hover:` only on devices that can hover. Primary lifts 1px and gains its crimson shadow, and `CtaArrow` slides in on the main calls to action (it shows statically on touch screens). Secondary buttons get a faint tint.
-- **Storefront load:** one sequence. `.va-rise` with `--i` staggers the hero by 70ms, the hero photo unveils with a clip-path, and the crowd bars fill last.
+- **Storefront load:** one sequence. `.va-rise` with `--i` staggers the hero by 70ms, the club switcher rises last, and the crowd bars fill after it.
+- **Hero reel:** clips crossfade over 1s on `ease-out-expo` while the incoming layer settles from scale 1.04 to 1. Each video fades in over its own still once it is actually playing. The active club button's top segment fills with playback (requestAnimationFrame, crimson).
 - **Scroll:** containers marked `data-reveal` fade up once (StorefrontClient owns the observer). Never put `data-reveal` on items that remount when data loads.
 - **Club panels:** the hovered or focused club widens (flex-grow 1 → 1.6) and its photo goes from dark to colour.
 - **Modal and toast:** enter with `starting:` (`@starting-style`): modal fades and scales from 0.96, toast rises 16px. Exits are instant because modals unmount on close.
@@ -134,6 +135,9 @@ Inputs and buttons use 12px radii (`rounded-xl`); cards and modals use 16px (`ro
 ## Components
 
 - **Button** (`components/ui/Button.tsx`): `buttonClass(variant, size, extra)` or `<Button>`. Variants: primary, secondary, ghost, success, warn. Sizes: sm, md, lg. `CtaArrow` goes inside a primary call to action whose class includes `group`.
+- **Hero reel** (`components/storefront/Hero.tsx`, order in `HERO_REELS` in `content.ts`): full-viewport background video with four club buttons along the foot (All clubs, Gulshan-1, Dhanmondi, Uttara). Each button carries the club's live "% full" and crowd bar. It auto-tours (the next clip starts when one ends), clicking jumps, and a 48px pause button sits at the left (the chat launcher owns bottom-right). It pauses off-screen. Reduced motion or Data Saver: no video is fetched and the buttons switch stills. Only the clip on screen and the next one are in the DOM.
+  - Media: `public/videos/hero/<club>-wide.mp4` (4:3 centre crop, 1080×810) for landscape screens, `<club>-tall.mp4` (720×1280) for portrait. Both H.264 High, 30fps, no audio, faststart, about 0.8–1.5 MB. Stills: `public/images/hero/<club>-{wide,tall}.jpg`.
+  - Provenance: cut from the owner's own phone footage (2026-12-09; vertical HEVC 1080×1920, 60fps). Intro is the all-clubs reel; Branch_1/2/3 map to Gulshan-1/Dhanmondi/Uttara as confirmed by the owner. Gulshan's still is taken at 1.2s (the first frame is a wrapped machine). Originals are kept out of `public/` in `media-src/hero/` (git-ignored).
 - **Card** (`.va-card`): iron surface, steel border, 16px radius.
 - **Field** (`.va-field`, `.va-label`): 48px tall, obsidian fill, crimson border on focus.
 - **Modal** (`components/ui/Modal.tsx`): mount it only while open, so each opening starts with a fresh form. The close target is 48px.

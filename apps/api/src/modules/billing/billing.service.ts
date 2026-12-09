@@ -27,6 +27,7 @@ import {
   UserStatus,
 } from '@vintage/shared';
 import { CryptoService } from '../../common/crypto.service';
+import { thawSubscription } from '../../common/thaw-subscription';
 import { SYSTEM_RLS_CONTEXT, withSystemRls, withTxRls } from '../../common/rls-utils';
 import { assertSameBranch, resolveBranchFilter } from '../../common/branch-scope';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -168,6 +169,23 @@ export class BillingService {
     });
   }
 
+  async unfreezeSubscription(actor: RequestAuthContext, subscriptionId: string) {
+    const sub = await withSystemRls(this.prisma, (tx) =>
+      tx.subscription.findUnique({
+        where: { id: subscriptionId },
+        include: { user: { select: { homeBranchId: true } } },
+      }),
+    );
+    if (!sub) {
+      throw new NotFoundException('Subscription not found');
+    }
+    assertSameBranch(actor, sub.user.homeBranchId, 'Cross-branch unfreeze forbidden');
+    if (sub.paymentStatus !== PaymentStatus.FROZEN) {
+      throw new BadRequestException('Subscription is not frozen');
+    }
+    return withSystemRls(this.prisma, (tx) => thawSubscription(tx, sub, new Date()));
+  }
+
   async checkout(
     actor: RequestAuthContext,
     dto: CheckoutRequestDto,
@@ -182,12 +200,17 @@ export class BillingService {
           fullName: true,
           homeBranchId: true,
           primaryPayerId: true,
+          status: true,
         },
       }),
     );
 
     if (!targetUser) {
       throw new NotFoundException('Target member not found');
+    }
+    // A sale must not lift a suspension or revive an anonymised account (BUG-06).
+    if (targetUser.status === UserStatus.SUSPENDED || targetUser.status === UserStatus.INACTIVE) {
+      throw new ForbiddenException(`Account is ${targetUser.status.toLowerCase()}; an admin must reinstate it first`);
     }
 
     if (actor.role === UserRole.MEMBER) {
@@ -339,8 +362,8 @@ export class BillingService {
           });
           subscriptionId = sub.id;
 
-          await tx.user.update({
-            where: { id: targetUser.id },
+          await tx.user.updateMany({
+            where: { id: targetUser.id, status: UserStatus.FROZEN },
             data: { status: UserStatus.ACTIVE },
           });
         } else if (dto.simulateMode === 'BROWSER_DROP') {
@@ -505,8 +528,8 @@ export class BillingService {
         },
       });
 
-      await tx.user.update({
-        where: { id: existingTx.userId },
+      await tx.user.updateMany({
+        where: { id: existingTx.userId, status: UserStatus.FROZEN },
         data: { status: UserStatus.ACTIVE },
       });
 

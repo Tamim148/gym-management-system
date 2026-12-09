@@ -3,7 +3,7 @@
  * Cache only static shell assets for offline resilience.
  */
 
-const CACHE_NAME = 'va-gym-static-v2';
+const CACHE_NAME = 'va-gym-static-v3';
 const STATIC_ASSETS = ['/manifest.json', '/images/logo.jpg'];
 
 self.addEventListener('install', (event) => {
@@ -50,14 +50,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static Next.js build assets & images: Cache-first with network fallback
-  const isStaticAsset =
-    url.pathname.startsWith('/_next/static/') ||
-    url.pathname.startsWith('/images/') ||
-    url.pathname === '/manifest.json' ||
-    /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?|css|js)$/i.test(url.pathname);
-
-  if (isStaticAsset) {
+  // Hashed Next.js build assets never change under the same URL: cache-first.
+  if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
@@ -69,6 +63,22 @@ self.addEventListener('fetch', (event) => {
           return response;
         });
       }),
+    );
+    return;
+  }
+
+  // Unhashed files (images, manifest, fonts): network-first so replaced photos show up; cache for offline.
+  if (url.pathname === '/manifest.json' || /\.(?:png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(url.pathname)) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request)),
     );
     return;
   }

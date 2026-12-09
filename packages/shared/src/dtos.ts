@@ -113,7 +113,7 @@ export const OnboardMemberSchema = z.object({
   emergencyContact: z.string().trim().max(120).optional(),
   primaryPayerId: z.string().uuid().optional(),
   cardUid: z.string().trim().min(4).max(40).optional(),
-  parqData: z.record(z.unknown()).optional(),
+  parqData: z.record(z.string(), z.unknown()).optional(),
 });
 export type OnboardMemberDto = z.infer<typeof OnboardMemberSchema>;
 
@@ -165,6 +165,15 @@ export const AccessVerifySchema = z.object({
   scannedAt: z.string().datetime().optional(),
 });
 export type AccessVerifyDto = z.infer<typeof AccessVerifySchema>;
+
+export const AccessExitSchema = z
+  .object({
+    branchId: z.string().uuid(),
+    cardUid: z.string().trim().min(1).optional(),
+    userId: z.string().uuid().optional(),
+  })
+  .refine((d) => d.cardUid || d.userId, { message: 'cardUid or userId is required' });
+export type AccessExitDto = z.infer<typeof AccessExitSchema>;
 
 export interface AccessVerifyResult {
   allowed: boolean;

@@ -24,6 +24,7 @@ import {
 } from '@vintage/shared';
 import { SYSTEM_RLS_CONTEXT, withSystemRls, withTxRls } from '../../common/rls-utils';
 import { assertSameBranch } from '../../common/branch-scope';
+import { membershipDenial } from '../../common/membership-eligibility';
 import { PrismaService } from '../../prisma/prisma.service';
 import { isPostgres } from '../../prisma/rls.helper';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -379,6 +380,41 @@ export class SchedulingService {
         throw new NotFoundException('Session not found or cancelled');
       }
 
+      // Same membership rules as the gate, judged at class time (BUG-04).
+      const member = await tx.user.findUnique({
+        where: { id: actor.userId },
+        include: {
+          subscriptions: {
+            orderBy: { endDate: 'desc' },
+            take: 1,
+            include: { plan: true },
+          },
+        },
+      });
+      const denial = member
+        ? membershipDenial(member, member.subscriptions[0] ?? null, session.branchId, session.startTime)
+        : { reason: 'Member account not found' };
+      if (denial) {
+        throw new ForbiddenException(`Cannot book: ${denial.reason}`);
+      }
+
+      // PT needs a pack with credits, even to join the waitlist (BUG-03).
+      const packSub =
+        session.type === SessionType.PERSONAL_TRAINING
+          ? await tx.subscription.findFirst({
+              where: {
+                userId: actor.userId,
+                paymentStatus: { in: [PaymentStatus.PAID, PaymentStatus.PARTIAL] },
+                plan: { billingCycle: BillingCycle.SESSION_PACK },
+                remainingCredits: { gte: 1 },
+              },
+              orderBy: { endDate: 'desc' },
+            })
+          : null;
+      if (session.type === SessionType.PERSONAL_TRAINING && !packSub) {
+        throw new ConflictException('Insufficient session credits');
+      }
+
       const existingBooking = await tx.booking.findUnique({
         where: {
           sessionId_userId: { sessionId, userId: actor.userId },
@@ -420,27 +456,16 @@ export class SchedulingService {
           }
         }
 
-        if (session.type === SessionType.PERSONAL_TRAINING) {
-          const packSub = await tx.subscription.findFirst({
-            where: {
-              userId: actor.userId,
-              paymentStatus: { in: [PaymentStatus.PAID, PaymentStatus.PARTIAL] },
-              plan: { billingCycle: BillingCycle.SESSION_PACK },
-              remainingCredits: { gte: 1 },
+        if (packSub) {
+          const deducted = await tx.subscription.updateMany({
+            where: { id: packSub.id, remainingCredits: { gte: 1 } },
+            data: {
+              remainingCredits: { decrement: 1 },
+              syncVersion: { increment: 1 },
             },
-            orderBy: { endDate: 'desc' },
           });
-          if (packSub) {
-            const deducted = await tx.subscription.updateMany({
-              where: { id: packSub.id, remainingCredits: { gte: 1 } },
-              data: {
-                remainingCredits: { decrement: 1 },
-                syncVersion: { increment: 1 },
-              },
-            });
-            if (deducted.count === 0) {
-              throw new ConflictException('Insufficient session credits');
-            }
+          if (deducted.count === 0) {
+            throw new ConflictException('Insufficient session credits');
           }
         }
 

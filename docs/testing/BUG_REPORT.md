@@ -22,8 +22,8 @@
 
 | ID | Severity | Area | One line | Found by |
 | --- | --- | --- | --- | --- |
-| [BUG-01](#bug-01) | Critical | Access, Facility | Any logged-in member can open the gate or another member's locker with someone else's card UID | X-22, F-05 |
-| [BUG-02](#bug-02) | Critical* | Billing | Checkout gives the client the signature that marks a payment as paid | P-16 |
+| [BUG-01](#bug-01) | Critical (fixed 2026-12-09) | Access, Facility | Any logged-in member can open the gate or another member's locker with someone else's card UID | X-22, F-05 |
+| [BUG-02](#bug-02) | Critical* (fixed 2026-12-09) | Billing | Checkout gives the client the signature that marks a payment as paid | P-16 |
 | [BUG-03](#bug-03) | High | Scheduling | PT sessions can be booked with 0 credits, i.e. for free | S-09 |
 | [BUG-04](#bug-04) | High | Scheduling | Booking checks no membership: overdue, expired, frozen and wrong-branch members can book | S-10, S-11 |
 | [BUG-05](#bug-05) | High | Users | A branch manager can permanently anonymise staff, including the owner | U-31 |
@@ -82,6 +82,8 @@ These were suspected while reading the code, and the run shows they work:
 
 **Members can open the gate or another member's locker with someone else's card UID**
 
+**Status:** Fixed 2026-12-09. `verify` is limited to SUPER_ADMIN, BRANCH_MANAGER and FRONT_DESK; a MEMBER locker tap with a card UID must resolve to their own card. A dedicated `GATE_DEVICE` credential is still to do.
+
 **Area and endpoints:**
 - `POST /api/access/verify`
 - `POST /api/facility/lockers/:id/tap`
@@ -113,6 +115,8 @@ These were suspected while reading the code, and the run shows they work:
 ### BUG-02
 
 **Checkout hands the client a valid IPN signature**
+
+**Status:** Fixed 2026-12-09. Checkout no longer returns `ipnSignature`. The mock checkout calls `POST /api/billing/payments/:gatewayRef/simulate-ipn`, which needs `ENABLE_DEV_SIMULATOR=true`, checks the caller owns the payment (or is staff of that branch) and signs on the server.
 
 **Area and endpoints:**
 - `POST /api/billing/checkout`

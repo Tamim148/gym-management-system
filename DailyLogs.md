@@ -4,6 +4,18 @@ A simple, plain-language record of every Git push across any branch (newest upda
 
 ---
 
+## 2026-12-09 — Critical Security Fixes (BUG-01 & BUG-02) & Storefront Hero Fix
+
+- **Branch Pushed:** `pikachu`
+- **What Changed:**
+  - **Turnstile & Smart Locker Security (BUG-01):** Restricted gate check-in (`POST /api/access/verify`) to staff roles (`SUPER_ADMIN`, `BRANCH_MANAGER`, `FRONT_DESK`) and blocked members from unlocking another member's smart locker with someone else's RFID card UID.
+  - **Payment Webhook Security (BUG-02):** Removed `ipnSignature` from the checkout response so clients cannot mark their own pending payments as paid. Added a dev-only server-signed simulator endpoint (`POST /api/billing/payments/:gatewayRef/simulate-ipn`, gated behind `ENABLE_DEV_SIMULATOR=true`) and updated the mock checkout modal to use it.
+  - **Storefront Hero Photo:** Made the hero gym photo visible on mobile and smaller viewports instead of hiding it below `xl`.
+  - **API Tests & QA Reports:** Updated `tests/api/run-api-tests.ts`, `tests/api/API_TEST_STORIES.md`, `tests/api/results/`, `docs/testing/API_TEST_CASES.md`, and `docs/testing/BUG_REPORT.md` to record `BUG-01` and `BUG-02` as fixed (`176` passing / `3` newly fixed, `25` remaining bugs, `0` failures).
+- **Status:** Full lint, production builds (`shared`, `api`, and all 16 web routes), 23 unit tests, and 8 E2E Jest tests passed.
+
+---
+
 ## 2026-12-08 — Expanded API Test Stories to Full Plan Coverage
 
 - **Branch Pushed:** `pikachu`

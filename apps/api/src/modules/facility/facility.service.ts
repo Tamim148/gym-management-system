@@ -76,6 +76,9 @@ export class FacilityService {
       if (!card || card.status !== 'ACTIVE') {
         throw new BadRequestException('Invalid or inactive RFID card');
       }
+      if (actor.role === UserRole.MEMBER && card.userId !== actor.userId) {
+        throw new ForbiddenException("Cannot tap locker with another member's card");
+      }
       targetUserId = card.userId;
     } else if (dto.userId) {
       if (actor.role === UserRole.MEMBER && dto.userId !== actor.userId) {

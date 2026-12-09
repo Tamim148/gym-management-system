@@ -262,7 +262,6 @@ export interface CheckoutResponse {
   amountBdt: number;
   discountAppliedBdt: number;
   status: string;
-  ipnSignature: string;
   subscriptionId?: string;
 }
 

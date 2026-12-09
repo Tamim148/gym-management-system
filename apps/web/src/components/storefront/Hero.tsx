@@ -50,7 +50,7 @@ export function Hero({ branches, live }: { branches: BranchItem[]; live: boolean
         </div>
 
         {/* shortcut: source photos are 172px wide, so the frame stays ~2.4x; go full-bleed once originals arrive. */}
-        <div className="va-unveil va-grain relative hidden aspect-[4/3] w-full max-w-[26rem] justify-self-end overflow-hidden rounded-2xl border border-white/10 xl:col-span-5 xl:block">
+        <div className="va-unveil va-grain relative aspect-[4/3] w-full max-w-[26rem] overflow-hidden rounded-2xl border border-white/10 xl:col-span-5 xl:justify-self-end">
           <Image src="/images/red-led-rack.jpg" alt="Squat racks under red light at a Vintage Aesthetics club" fill priority sizes="416px" className="object-cover" />
           <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent" />
         </div>

@@ -271,7 +271,7 @@ All IDs below start with `7e570000-0000-4000-8000-000000000`, followed by the la
 | X-19 | Rotating QR pass | rakibul, then desk.gulshan | `GET /api/access/qr-pass`, then verify with `{branchId:G, qrToken}` | `bucketSeconds` 60; ALLOWED, `userId` = {rakibul} | |
 | X-20 | Tampered QR | rumana, then desk.gulshan | change the last 4 characters of the token, then verify | `allowed:false` | |
 | X-21 | Verify without login | — | verify | 401 | |
-| X-22 | Member uses another member's card | **tahmina** | verify TST-RFID-1028 (রফিকুল's card) at G | 403 | BUG-01 |
+| X-22 | Member uses another member's card | **tahmina** | verify TST-RFID-1028 (রফিকুল's card) at G | 403 | BUG-01 (fixed) |
 | X-23 | Idempotent replay | desk.gulshan | verify TST-RFID-1033 twice with the same `clientEventId` | the same `attendanceLogId`; the second reason is "Idempotent replay" | |
 | X-24 | Desk override | desk.gulshan | `POST /api/access/override` `{userId:{mahbub}, branchId:G, reason:"Promised to pay tomorrow", notes:"বলেছে কাল বিকাশে দেবে…"}` | 201 `MANUAL_OVERRIDE`; a `GATE_OVERRIDE` audit row; the owner gets a `GATE_OVERRIDE_ALERT` | |
 | X-25 | Third override this month | desk.gulshan | override {sabbir} | 409 | |
@@ -307,9 +307,9 @@ All IDs below start with `7e570000-0000-4000-8000-000000000`, followed by the la
 | P-11 | Pay for someone outside the family | tahmina | checkout `{userId:{mahbub}}` | 403 | |
 | P-12 | Partial payment, then settle the rest | desk.uttara | checkout `{userId:{rubina}, isPartialPayment:true, partialPaidBdt:1000}`; settle-due 1000; settle-due with no amount; settle-due again | 201 (due 2500); due 1500 and PARTIAL; PAID; 400 | |
 | P-13 | Settle-due permissions | nasrin; desk.dhanmondi | `POST /api/billing/subscriptions/<nasrin sub …814>/settle-due` | 403; 403 | |
-| P-14 | Browser drop, then IPN | habibur, then — | checkout `simulateMode:"BROWSER_DROP"`; `POST /api/billing/payments/ipn` `{gatewayRef, amountBdt, status:"CLEARED", signature}`; send the IPN again | `PENDING`; 200 with a `subscriptionId`; `alreadyProcessed:true` | |
+| P-14 | Browser drop, then IPN | habibur, then — | checkout `simulateMode:"BROWSER_DROP"`; tahmina calls `POST /api/billing/payments/:gatewayRef/simulate-ipn` (403); habibur calls it, then again | `PENDING`; 403; 200 with a `subscriptionId`; `alreadyProcessed:true` | |
 | P-15 | IPN with a bad signature | — | IPN with `signature:"deadbeefdeadbeef"` | 401 | |
-| P-16 | Checkout leaks the IPN signature | habibur | inspect the P-14 checkout response | no `ipnSignature` field | BUG-02 |
+| P-16 | Checkout leaks the IPN signature | habibur | inspect the P-14 checkout response | no `ipnSignature` field | BUG-02 (fixed) |
 | P-17 | Unknown plan | rumana | checkout with the missing ID as `planId` | 404 | |
 | P-18 | Unknown payment method | rumana | `paymentMethod:"BITCOIN"` | 400 | |
 | P-19 | Desk sells at another branch | desk.gulshan | checkout `{userId:{pritom}}` | 403 | |
@@ -370,7 +370,7 @@ All IDs below start with `7e570000-0000-4000-8000-000000000`, followed by the la
 | F-02 | Locker list at another branch | desk.gulshan | `?branchId=U` | 403 | |
 | F-03 | Claim, one locker only, release | tahmina | `POST /api/facility/lockers/…401/tap` `{}`; tap …403; tap …401 | `CLAIMED`; 409; `RELEASED` | |
 | F-04 | Locker someone else holds | tahmina | tap …402 `{}` | 409 | |
-| F-05 | Open someone else's locker with their card | **tahmina** | tap …402 `{cardUid:"TST-RFID-1025"}` | 403 | BUG-01 |
+| F-05 | Open someone else's locker with their card | **tahmina** | tap …402 `{cardUid:"TST-RFID-1025"}` | 403 | BUG-01 (fixed) |
 | F-06 | Locker at another branch | rumana | tap …404 | 403 | |
 | F-07 | Unknown locker | tahmina | tap the missing ID | 404 | |
 | F-08 | Equipment list by branch | tahmina | `GET /api/facility/equipment?branchId=D` | only Dhanmondi | |

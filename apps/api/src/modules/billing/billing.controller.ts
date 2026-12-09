@@ -78,6 +78,15 @@ export class BillingController {
     return this.billingService.handleMockIpn(dto);
   }
 
+  @Post('payments/:gatewayRef/simulate-ipn')
+  @HttpCode(HttpStatus.OK)
+  simulateIpn(
+    @CurrentUser() user: RequestAuthContext,
+    @Param('gatewayRef') gatewayRef: string,
+  ) {
+    return this.billingService.simulateGatewayIpn(user, gatewayRef);
+  }
+
   @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_MANAGER, UserRole.FRONT_DESK)
   @Post('subscriptions/:id/settle-due')
   settleDue(

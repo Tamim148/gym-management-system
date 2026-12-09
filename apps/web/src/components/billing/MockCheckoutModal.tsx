@@ -15,7 +15,6 @@ import {
   PaymentMethod,
   type CheckoutRequestDto,
   type CheckoutResponse,
-  type MockIpnWebhookDto,
 } from '@vintage/shared';
 import { apiPost, errorMessage } from '@/lib/api';
 import { buttonClass } from '@/components/ui/Button';
@@ -153,14 +152,7 @@ export function MockCheckoutModal({
           message: `Browser dropped mid-redirect (Ref: ${checkoutRes.gatewayRef}). Firing signed Mock IPN webhook...`,
         });
 
-        const ipnPayload: MockIpnWebhookDto = {
-          gatewayRef: checkoutRes.gatewayRef,
-          amountBdt: checkoutRes.amountBdt,
-          status: 'CLEARED',
-          signature: checkoutRes.ipnSignature,
-        };
-
-        await apiPost('/api/billing/payments/ipn', ipnPayload);
+        await apiPost(`/api/billing/payments/${encodeURIComponent(checkoutRes.gatewayRef)}/simulate-ipn`, {});
 
         setStatusLog({
           type: 'success',

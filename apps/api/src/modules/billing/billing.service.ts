@@ -291,12 +291,6 @@ export class BillingService {
 
         const gatewayRef = `GW-${crypto.randomUUID().slice(0, 12).toUpperCase()}`;
         const invoiceNumber = `INV-${Date.now()}-${crypto.randomInt(100, 999)}`;
-        const ipnSignature = this.cryptoService.signIpnPayload(
-          gatewayRef,
-          chargeAmountBdt,
-          'CLEARED',
-        );
-
         let txStatus: string = TransactionStatus.CLEARED;
         if (dto.simulateMode === 'FAIL') {
           txStatus = TransactionStatus.FAILED;
@@ -368,7 +362,6 @@ export class BillingService {
             amountBdt: chargeAmountBdt,
             discountAppliedBdt,
             status: txStatus,
-            ipnSignature,
             subscriptionId,
           } satisfies CheckoutResponse,
         };
@@ -386,6 +379,32 @@ export class BillingService {
     }
 
     return result.response;
+  }
+
+  // Dev stand-in for the gateway: signs server-side so the client never holds a valid IPN signature (BUG-02).
+  async simulateGatewayIpn(actor: RequestAuthContext, gatewayRef: string) {
+    if (process.env.ENABLE_DEV_SIMULATOR !== 'true') {
+      throw new ForbiddenException('Gateway simulator is disabled');
+    }
+    const pendingTx = await withSystemRls(this.prisma, (tx) =>
+      tx.transaction.findFirst({
+        where: { gatewayRef },
+        include: { user: { select: { homeBranchId: true } } },
+      }),
+    );
+    if (!pendingTx) {
+      throw new NotFoundException('Transaction for gatewayRef not found');
+    }
+    assertSameBranch(actor, pendingTx.user.homeBranchId, 'Cross-branch payment forbidden');
+    if (actor.role === UserRole.MEMBER && pendingTx.userId !== actor.userId) {
+      throw new ForbiddenException("Cannot settle another member's payment");
+    }
+    return this.handleMockIpn({
+      gatewayRef,
+      amountBdt: pendingTx.amountBdt,
+      status: 'CLEARED',
+      signature: this.cryptoService.signIpnPayload(gatewayRef, pendingTx.amountBdt, 'CLEARED'),
+    });
   }
 
   async handleMockIpn(dto: MockIpnWebhookDto) {

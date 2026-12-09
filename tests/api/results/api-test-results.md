@@ -1,10 +1,10 @@
 # API test run
 
-Ran 2026-12-07T11:09:10.094Z against http://localhost:4000: 201 cases, 356 HTTP requests.
+Ran 2026-12-09T16:47:44.671Z against http://localhost:4000: 201 cases, 357 HTTP requests.
 
 | Pass | Fail | Bug confirmed | Bug fixed |
 | --- | --- | --- | --- |
-| 173 | 0 | 28 | 0 |
+| 173 | 0 | 25 | 3 |
 
 | Case | Area | Title | Result | Bug | Detail |
 | --- | --- | --- | --- | --- | --- |
@@ -26,9 +26,9 @@ Ran 2026-12-07T11:09:10.094Z against http://localhost:4000: 201 cases, 356 HTTP 
 | A-15 | Auth | Register with an existing phone is 409 | PASS |  |  |
 | A-16 | Auth | Register password under 10 chars is 400 | PASS |  |  |
 | A-17 | Auth | Register into a branch that does not exist is 400 | PASS |  |  |
-| A-18 | Auth | Register rejects a phone that is not a Bangladesh mobile | BUG (confirmed) | BUG-12 | expected HTTP 400, got 201: {"user":{"id":"989bc119-a588-43a1-84ee-7a5ff5c981c5","fullName":"Bad Phone","email":"badphone@test.vintage.local","phone":"notaphone!","role":"MEMBER","status":"ACTIVE","homeBranchId":"10000000-0000-4000-8000-00000000000 |
-| A-19 | Auth | Phone typed in Bangla digits is normalised (০১৭… = 017…) | BUG (confirmed) | BUG-12 | login with ASCII digits: expected HTTP 200, got 401: {"statusCode":401,"errorCode":"UNAUTHORIZED","message":"Invalid credentials","timestamp":"2026-12-07T11:09:04.719Z"} |
-| A-20 | Auth | An unverified registration cannot use the API until the OTP is verified | BUG (confirmed) | BUG-11 | expected HTTP 401/403, got 200: {"id":"7d823a1e-342e-4c73-9ec1-eafb07a93ddd","fullName":"Unverified User","email":null,"phone":"+8801799020004","role":"MEMBER","status":"ACTIVE","homeBranchId":"10000000-0000-4000-8000-000000000001","branchName":"Gulsha |
+| A-18 | Auth | Register rejects a phone that is not a Bangladesh mobile | BUG (confirmed) | BUG-12 | expected HTTP 400, got 201: {"user":{"id":"8810abe0-4437-4525-b2cd-0efef423db73","fullName":"Bad Phone","email":"badphone@test.vintage.local","phone":"notaphone!","role":"MEMBER","status":"ACTIVE","homeBranchId":"10000000-0000-4000-8000-00000000000 |
+| A-19 | Auth | Phone typed in Bangla digits is normalised (০১৭… = 017…) | BUG (confirmed) | BUG-12 | login with ASCII digits: expected HTTP 200, got 401: {"statusCode":401,"errorCode":"UNAUTHORIZED","message":"Invalid credentials","timestamp":"2026-12-09T16:47:39.703Z"} |
+| A-20 | Auth | An unverified registration cannot use the API until the OTP is verified | BUG (confirmed) | BUG-11 | expected HTTP 401/403, got 200: {"id":"322f923c-f03c-4fdb-a055-4738a5ffeef6","fullName":"Unverified User","email":null,"phone":"+8801799020004","role":"MEMBER","status":"ACTIVE","homeBranchId":"10000000-0000-4000-8000-000000000001","branchName":"Gulsha |
 | A-21 | Auth | Refresh rotates tokens and detects reuse of the old refresh token | PASS |  |  |
 | A-22 | Auth | Refresh without cookie is 401 | PASS |  |  |
 | A-23 | Auth | Logout clears cookies and kills the refresh token | PASS |  |  |
@@ -56,7 +56,7 @@ Ran 2026-12-07T11:09:10.094Z against http://localhost:4000: 201 cases, 356 HTTP 
 | U-20 | Users | A 5th family dependent is refused | PASS |  |  |
 | U-21 | Users | Members cannot onboard | PASS |  |  |
 | U-22 | Users | Trainers cannot onboard | PASS |  |  |
-| U-23 | Users | A staff account cannot be made a family primary payer | BUG (confirmed) | BUG-19 | expected HTTP 400/409, got 201: {"id":"63ad69e4-0af5-4b22-b2db-fa93e3a0c30c","homeBranchId":"10000000-0000-4000-8000-000000000001","role":"MEMBER","status":"ACTIVE","fullName":"Staff Dependent","email":null,"phone":"+8801799020016","profilePhotoUrl":nu |
+| U-23 | Users | A staff account cannot be made a family primary payer | BUG (confirmed) | BUG-19 | expected HTTP 400/409, got 201: {"id":"4d900f1f-618e-48c7-aada-45d263ce6d54","homeBranchId":"10000000-0000-4000-8000-000000000001","role":"MEMBER","status":"ACTIVE","fullName":"Staff Dependent","email":null,"phone":"+8801799020016","profilePhotoUrl":nu |
 | U-24 | Users | Member uploads own KYC; desk views it as WebP and it is audited | PASS |  |  |
 | U-25 | Users | KYC upload of a non-image is 400 | PASS |  |  |
 | U-26 | Users | Member cannot upload KYC for someone else | PASS |  |  |
@@ -87,7 +87,7 @@ Ran 2026-12-07T11:09:10.094Z against http://localhost:4000: 201 cases, 356 HTTP 
 | X-19 | Access | Rotating QR pass lets the member in | PASS |  |  |
 | X-20 | Access | Tampered QR token is refused | PASS |  |  |
 | X-21 | Access | Gate verify without a token is 401 | PASS |  |  |
-| X-22 | Access | A member cannot open the gate with someone else’s card | BUG (confirmed) | BUG-01 | expected HTTP 403, got 200: {"allowed":true,"entryStatus":"ALLOWED","attendanceLogId":"7a6cbbb3-bfb3-4976-a4a3-782a95ca1894","branchId":"10000000-0000-4000-8000-000000000001","userId":"7e570000-0000-4000-8000-000000000038","memberName":"মো. রফিকুল  |
+| X-22 | Access | A member cannot open the gate with someone else’s card | PASS (bug fixed) | BUG-01 |  |
 | X-23 | Access | Same clientEventId is an idempotent replay | PASS |  |  |
 | X-24 | Access | Front desk override: logged, audited, owner alerted | PASS |  |  |
 | X-25 | Access | Third override in a month is refused (cap 2) | PASS |  |  |
@@ -120,25 +120,25 @@ Ran 2026-12-07T11:09:10.094Z against http://localhost:4000: 201 cases, 356 HTTP 
 | P-13 | Billing | Settle-due: member 403, other branch 403 | PASS |  |  |
 | P-14 | Billing | Browser drop: PENDING payment activates via signed IPN, replay is idempotent | PASS |  |  |
 | P-15 | Billing | IPN with a bad signature is 401 | PASS |  |  |
-| P-16 | Billing | Checkout response does not hand the client a valid IPN signature | BUG (confirmed) | BUG-02 | checkout returned ipnSignature; a member can mark their own PENDING payment as paid |
+| P-16 | Billing | Checkout response does not hand the client a valid IPN signature | PASS (bug fixed) | BUG-02 |  |
 | P-17 | Billing | Unknown plan is 404 | PASS |  |  |
 | P-18 | Billing | Unknown payment method is 400 | PASS |  |  |
 | P-19 | Billing | Front desk cannot sell to another branch’s member | PASS |  |  |
 | P-20 | Billing | Member freezes own plan for 7 days; gate refuses; second freeze 400 | PASS |  |  |
 | P-21 | Billing | Freeze length must be 3–30 days | PASS |  |  |
 | P-22 | Billing | Member cannot freeze someone else’s plan | PASS |  |  |
-| P-23 | Billing | An already-expired plan cannot be frozen (would extend it for free) | BUG (confirmed) | BUG-07 | got 201; new endDate 2026-12-27T11:09:02.279Z |
+| P-23 | Billing | An already-expired plan cannot be frozen (would extend it for free) | BUG (confirmed) | BUG-07 | got 201; new endDate 2026-12-29T16:47:22.763Z |
 | P-24 | Billing | Member sees own subscriptions; payer also sees dependents | PASS |  |  |
 | P-25 | Billing | Branch manager sees only own branch subscriptions | PASS |  |  |
-| P-26 | Billing | Trainers cannot read members’ payment records | BUG (confirmed) | BUG-17 | subscriptions: expected HTTP 403, got 200: [{"id":"8501882c-350c-489b-81a6-2f3dc9f51529","userId":"7e570000-0000-4000-8000-000000000029","planId":"20000000-0000-4000-8000-000000000001","startDate":"2026-12-07T11:09:08.216Z","endDate":"2027-01-06T11:09:08.216Z","n |
+| P-26 | Billing | Trainers cannot read members’ payment records | BUG (confirmed) | BUG-17 | subscriptions: expected HTTP 403, got 200: [{"id":"88ebc72f-b549-4bdb-8770-b1c50cfb5939","userId":"7e570000-0000-4000-8000-000000000029","planId":"20000000-0000-4000-8000-000000000001","startDate":"2026-12-09T16:47:42.929Z","endDate":"2027-01-08T16:47:42.929Z","n |
 | P-27 | Billing | Transactions: member sees own; manager cross-branch 403 | PASS |  |  |
 | P-28 | Billing | Owner creates a Bengali-named campaign | PASS |  |  |
 | P-29 | Billing | Duplicate promo code is 409 (not 500) | PASS |  |  |
 | P-30 | Billing | Only the owner can create campaigns | PASS |  |  |
 | P-31 | Billing | Campaign ending before it starts is 400 | PASS |  |  |
-| P-32 | Billing | A percentage discount above 100% is refused | BUG (confirmed) | BUG-15 | expected HTTP 400, got 201: {"id":"4e0933c5-148c-488f-a062-17f3a91f2ddf","name":"Too Generous","promoCode":"TST150","discountType":"PERCENTAGE","discountValue":150,"branchId":null,"startDate":"2026-12-07T03:00:00.000Z","endDate":"2026-12-17T03:00:0 |
+| P-32 | Billing | A percentage discount above 100% is refused | BUG (confirmed) | BUG-15 | expected HTTP 400, got 201: {"id":"09cde8e6-97ca-41e6-9d98-6b3b9a5533de","name":"Too Generous","promoCode":"TST150","discountType":"PERCENTAGE","discountValue":150,"branchId":null,"startDate":"2026-12-09T03:00:00.000Z","endDate":"2026-12-19T03:00:0 |
 | P-33 | Billing | Owner pauses a campaign; unknown id 404 | PASS |  |  |
-| P-34 | Billing | Campaign update cannot move endDate before startDate | BUG (confirmed) | BUG-15 | expected HTTP 400, got 200: {"id":"7e570000-0000-4000-8000-000000000301","name":"পহেলা বৈশাখ অফার (Boishakh 10%)","promoCode":"TSTBOISHAKH","discountType":"PERCENTAGE","discountValue":10,"branchId":null,"startDate":"2026-12-02T11:09:02.279Z","endDa |
+| P-34 | Billing | Campaign update cannot move endDate before startDate | BUG (confirmed) | BUG-15 | expected HTTP 400, got 200: {"id":"7e570000-0000-4000-8000-000000000301","name":"পহেলা বৈশাখ অফার (Boishakh 10%)","promoCode":"TSTBOISHAKH","discountType":"PERCENTAGE","discountValue":10,"branchId":null,"startDate":"2026-12-04T16:47:22.763Z","endDa |
 | P-35 | Billing | Selling a plan does not silently reactivate a SUSPENDED account | BUG (confirmed) | BUG-06 | status after checkout: expected "SUSPENDED", got "ACTIVE" |
 | S-01 | Scheduling | Class list shows counts and hides cancelled classes | PASS |  |  |
 | S-02 | Scheduling | includeCancelled=true shows cancelled classes | PASS |  |  |
@@ -148,9 +148,9 @@ Ran 2026-12-07T11:09:10.094Z against http://localhost:4000: 201 cases, 356 HTTP 
 | S-06 | Scheduling | Cancelling a seat promotes waitlist #1 and notifies them | PASS |  |  |
 | S-07 | Scheduling | A 4th upcoming group class is refused | PASS |  |  |
 | S-08 | Scheduling | PT booking uses one pack credit (3 → 2) | PASS |  |  |
-| S-09 | Scheduling | PT booking with 0 credits is refused | BUG (confirmed) | BUG-03 | expected HTTP 402/403/409, got 201: {"bookingId":"e5d9896d-eb25-41fc-a993-1660a5d136eb","sessionId":"7e570000-0000-4000-8000-000000000104","status":"CONFIRMED","waitlistOrder":null} |
-| S-10 | Scheduling | A member with overdue dues cannot book classes | BUG (confirmed) | BUG-04 | expected HTTP 402/403/409, got 201: {"bookingId":"aad9f3da-6f45-4981-91b7-89e5f8b0c381","sessionId":"7e570000-0000-4000-8000-000000000102","status":"CONFIRMED","waitlistOrder":null} |
-| S-11 | Scheduling | A single-branch member cannot book at a branch they cannot enter | BUG (confirmed) | BUG-04 | expected HTTP 403/409, got 201: {"bookingId":"896835db-f92d-4ea3-bdfb-5fa9574bf67f","sessionId":"7e570000-0000-4000-8000-000000000102","status":"CONFIRMED","waitlistOrder":null} |
+| S-09 | Scheduling | PT booking with 0 credits is refused | BUG (confirmed) | BUG-03 | expected HTTP 402/403/409, got 201: {"bookingId":"e6ca7d26-c85f-4ccd-adc9-b6136eaad6d9","sessionId":"7e570000-0000-4000-8000-000000000104","status":"CONFIRMED","waitlistOrder":null} |
+| S-10 | Scheduling | A member with overdue dues cannot book classes | BUG (confirmed) | BUG-04 | expected HTTP 402/403/409, got 201: {"bookingId":"c51f3ec3-bb67-4657-974c-85a0d76da586","sessionId":"7e570000-0000-4000-8000-000000000102","status":"CONFIRMED","waitlistOrder":null} |
+| S-11 | Scheduling | A single-branch member cannot book at a branch they cannot enter | BUG (confirmed) | BUG-04 | expected HTTP 403/409, got 201: {"bookingId":"1ccb07bd-5a09-48d0-8692-4fb8bb5d8754","sessionId":"7e570000-0000-4000-8000-000000000102","status":"CONFIRMED","waitlistOrder":null} |
 | S-12 | Scheduling | Booking a cancelled or unknown class is 404 | PASS |  |  |
 | S-13 | Scheduling | Trainer creates own class; overlap within 15-min buffer is 409 | PASS |  |  |
 | S-14 | Scheduling | Trainer cannot create for another trainer or another branch | PASS |  |  |
@@ -158,20 +158,20 @@ Ran 2026-12-07T11:09:10.094Z against http://localhost:4000: 201 cases, 356 HTTP 
 | S-16 | Scheduling | Manager schedules a class for a trainer in own branch | PASS |  |  |
 | S-17 | Scheduling | Members and front desk cannot create classes | PASS |  |  |
 | S-18 | Scheduling | Trainer renames own class; cannot edit another trainer’s | PASS |  |  |
-| S-19 | Scheduling | Trainer cannot move a class to another branch by editing it | BUG (confirmed) | BUG-14 | expected HTTP 403, got 200: {"id":"d0fc40e8-8cce-4320-8a3e-68a9021197fc","trainerId":"7e570000-0000-4000-8000-000000000005","branchId":"10000000-0000-4000-8000-000000000002","title":"[TEST] ডেডলিফট ক্লিনিক (আপডেট)","type":"GROUP_CLASS","zoneName":" |
+| S-19 | Scheduling | Trainer cannot move a class to another branch by editing it | BUG (confirmed) | BUG-14 | expected HTTP 403, got 200: {"id":"12d1a1c0-595e-401e-8695-5568bf813ca9","trainerId":"7e570000-0000-4000-8000-000000000005","branchId":"10000000-0000-4000-8000-000000000002","title":"[TEST] ডেডলিফট ক্লিনিক (আপডেট)","type":"GROUP_CLASS","zoneName":" |
 | S-20 | Scheduling | Capacity cannot drop below seats already confirmed | BUG (confirmed) | BUG-14 | expected HTTP 400/409, got 200: {"id":"7e570000-0000-4000-8000-000000000101","trainerId":"30000000-0000-4000-8000-000000000004","branchId":"10000000-0000-4000-8000-000000000001","title":"সকালের HIIT (Morning HIIT)","type":"GROUP_CLASS","zoneName":"HIIT |
 | S-21 | Scheduling | Cancelling a booked class needs a reason, then notifies members | PASS |  |  |
 | S-22 | Scheduling | Cancelling a GROUP class does not hand out a free PT credit | BUG (confirmed) | BUG-09 | remainingCredits after group class cancel: expected 2, got 3 |
 | S-23 | Scheduling | Deleting a class with no bookings works without a reason | PASS |  |  |
 | S-24 | Scheduling | Trainer marks attendance; bad status 400; other trainer 403 | PASS |  |  |
-| S-25 | Scheduling | A cancelled booking cannot be marked ATTENDED | BUG (confirmed) | BUG-16 | expected HTTP 400/409, got 200: {"id":"7e570000-0000-4000-8000-000000000205","sessionId":"7e570000-0000-4000-8000-000000000107","userId":"7e570000-0000-4000-8000-000000000013","status":"ATTENDED","waitlistOrder":null,"createdAt":"2026-12-07T11:09:02.49 |
+| S-25 | Scheduling | A cancelled booking cannot be marked ATTENDED | BUG (confirmed) | BUG-16 | expected HTTP 400/409, got 200: {"id":"7e570000-0000-4000-8000-000000000205","sessionId":"7e570000-0000-4000-8000-000000000107","userId":"7e570000-0000-4000-8000-000000000013","status":"ATTENDED","waitlistOrder":null,"createdAt":"2026-12-09T16:47:23.44 |
 | S-26 | Scheduling | My bookings lists the member’s bookings | PASS |  |  |
 | S-27 | Scheduling | Member cannot cancel another member’s booking | PASS |  |  |
 | F-01 | Facility | Front desk lists own-branch lockers with occupant | PASS |  |  |
 | F-02 | Facility | Locker list for another branch is 403 | PASS |  |  |
 | F-03 | Facility | Member claims a locker, cannot hold two, then releases | PASS |  |  |
 | F-04 | Facility | Tapping a locker someone else holds is 409 | PASS |  |  |
-| F-05 | Facility | A member cannot open another member’s locker by sending their card UID | BUG (confirmed) | BUG-01 | expected HTTP 403, got 201: {"action":"RELEASED","locker":{"id":"7e570000-0000-4000-8000-000000000402","branchId":"10000000-0000-4000-8000-000000000001","lockerNumber":"T-02","hardwareRelayId":"RELAY-TST-02","assignedUserId":null,"claimedAt":null}} |
+| F-05 | Facility | A member cannot open another member’s locker by sending their card UID | PASS (bug fixed) | BUG-01 |  |
 | F-06 | Facility | Locker at another branch is 403 | PASS |  |  |
 | F-07 | Facility | Unknown locker is 404 | PASS |  |  |
 | F-08 | Facility | Equipment list, filterable by branch | PASS |  |  |

@@ -444,7 +444,7 @@ async function main() {
   });
   await t('X-22', 'Access', 'A member cannot open the gate with someone else’s card', async () => {
     expect(await post('/access/verify', { branchId: B.G, cardUid: 'TST-RFID-1028' }, { as: 'tahmina' }), 403);
-  }, 'BUG-01');
+  });
   await t('X-23', 'Access', 'Same clientEventId is an idempotent replay', async () => {
     const eventId = '7e570000-0000-4000-8000-0000000e0001';
     const first = expect(await verify('TST-RFID-1033', B.G, { clientEventId: eventId }), 200);
@@ -596,17 +596,18 @@ async function main() {
   await t('P-14', 'Billing', 'Browser drop: PENDING payment activates via signed IPN, replay is idempotent', async () => {
     pending = expect(await post('/billing/checkout', { planId: PLANS.STD, paymentMethod: 'MOCK_BKASH', simulateMode: 'BROWSER_DROP' }, { as: 'habibur' }), 201).json;
     eq(pending.status, 'PENDING', 'status');
-    const ipn = { gatewayRef: pending.gatewayRef, amountBdt: pending.amountBdt, status: 'CLEARED', signature: pending.ipnSignature };
-    const r = expect(await post('/billing/payments/ipn', ipn), 200);
+    const sim = `/billing/payments/${pending.gatewayRef}/simulate-ipn`;
+    expect(await post(sim, {}, { as: 'tahmina' }), 403, 'other member: ');
+    const r = expect(await post(sim, {}, { as: 'habibur' }), 200);
     ok(r.json.subscriptionId, 'no subscription created');
-    eq(expect(await post('/billing/payments/ipn', ipn), 200).json.alreadyProcessed, true, 'replay alreadyProcessed');
+    eq(expect(await post(sim, {}, { as: 'habibur' }), 200).json.alreadyProcessed, true, 'replay alreadyProcessed');
   });
   await t('P-15', 'Billing', 'IPN with a bad signature is 401', async () => {
     expect(await post('/billing/payments/ipn', { gatewayRef: 'GW-FAKE', amountBdt: 1, status: 'CLEARED', signature: 'deadbeefdeadbeef' }), 401);
   });
   await t('P-16', 'Billing', 'Checkout response does not hand the client a valid IPN signature', async () => {
     ok(!pending?.ipnSignature, 'checkout returned ipnSignature; a member can mark their own PENDING payment as paid');
-  }, 'BUG-02');
+  });
   await t('P-17', 'Billing', 'Unknown plan is 404', async () => {
     expect(await post('/billing/checkout', { planId: MISSING_ID, paymentMethod: 'CASH' }, { as: 'rumana' }), 404);
   });
@@ -815,7 +816,7 @@ async function main() {
   });
   await t('F-05', 'Facility', 'A member cannot open another member’s locker by sending their card UID', async () => {
     expect(await post(`/facility/lockers/${LOCKERS.g2Taken}/tap`, { cardUid: 'TST-RFID-1025' }, { as: 'tahmina' }), 403);
-  }, 'BUG-01');
+  });
   await t('F-06', 'Facility', 'Locker at another branch is 403', async () => {
     expect(await post(`/facility/lockers/${LOCKERS.u1}/tap`, {}, { as: 'rumana' }), 403);
   });

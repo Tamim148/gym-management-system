@@ -259,7 +259,7 @@ Check rotating QR format, bucket expiry, caller authorization, Edge keys, and ev
 | X-19 | Get a 60-second QR pass (`VA1.<userId>.<bucket>.<16hex>`) and verify it at the gate. The API returns `allowed = true`. | PASS (UPDATE) | Auth Spec §4.2 |
 | X-20 | Change characters in a QR pass token and send `POST /access/verify`. The API returns `allowed = false`. | PASS | |
 | X-21 | Send `POST /access/verify` without an auth token. The API returns HTTP 401. | PASS | |
-| X-22 | Send `POST /access/verify` as a member using another member's card UID. The API returns HTTP 403. | BUG | BUG-01 |
+| X-22 | Send `POST /access/verify` as a member using another member's card UID. The API returns HTTP 403. | PASS | BUG-01 (fixed) |
 | X-23 | Send `POST /access/verify` twice with the same `clientEventId`. The API returns the same log ID with `Idempotent replay`. | PASS | |
 | X-41 | Verify a QR token older than 2 buckets or replay a valid QR pass within 30 minutes. The API denies entry. | PLANNED | Auth Spec §4.2 |
 | X-46 | Call `POST /access/verify` and `POST /access/offline-sync` with a branch-scoped Edge API key (`EDGE_KEY_*`). Own branch succeeds; another branch returns HTTP 403. | PLANNED | Auth Spec §4.3 |
@@ -360,9 +360,9 @@ Check browser-drop recovery, signature checks, secret hiding, and restart durabi
 
 | Case | Test Step and Expected Result | Status | Bug / Ref |
 | --- | --- | --- | --- |
-| P-14 | Create a `BROWSER_DROP` checkout, then post a server-signed IPN twice. First IPN activates the plan and sends a `/dev-inbox` receipt; second returns `alreadyProcessed = true`. | PASS (UPDATE) | PRD FR-1, BUG-02 |
+| P-14 | Create a `BROWSER_DROP` checkout, then call the dev `simulate-ipn` endpoint twice (another member gets 403). First IPN activates the plan and sends a `/dev-inbox` receipt; second returns `alreadyProcessed = true`. | PASS (UPDATE) | PRD FR-1, BUG-02 |
 | P-15 | Send `POST /billing/payments/ipn` with an invalid signature. The API returns HTTP 401. | PASS | |
-| P-16 | Inspect the checkout response from P-14. The API does not return `ipnSignature` to the client. | BUG | BUG-02 |
+| P-16 | Inspect the checkout response from P-14. The API does not return `ipnSignature` to the client. | PASS | BUG-02 (fixed) |
 | P-40 | Restart the API between a discounted VIP `BROWSER_DROP` checkout and its IPN callback. The API activates the exact VIP plan from persisted transaction metadata. | PLANNED | BUG-27 |
 
 ### MS-05.5: Membership Freeze and Unfreeze Rules
@@ -493,7 +493,7 @@ Check locker listing, single-locker claim/release rules, check-in coupling, roam
 | F-02 | Send `GET /facility/lockers?branchId=<other>` as front desk. The API returns HTTP 403. | PASS | |
 | F-03 | Claim a locker, try to claim a second locker, then tap the first again. The API returns `CLAIMED`, HTTP 409, then `RELEASED`. | PASS | |
 | F-04 | Tap a locker held by another member. The API returns HTTP 409. | PASS | |
-| F-05 | Tap another member's locker as a member while sending their card UID. The API returns HTTP 403. | BUG | BUG-01 |
+| F-05 | Tap another member's locker as a member while sending their card UID. The API returns HTTP 403. | PASS | BUG-01 (fixed) |
 | F-06 | Tap a locker at another branch as a single-branch member. The API returns HTTP 403. | PASS | |
 | F-07 | Tap an unknown locker ID. The API returns HTTP 404. | PASS | |
 | F-16 | Tap a locker as `FRONT_DESK` without `userId` or `cardUid`. The API returns HTTP 400 instead of assigning the locker to staff. | PLANNED | BUG-32 |

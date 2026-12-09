@@ -29,6 +29,8 @@ import { AccessService } from './access.service';
 export class AccessController {
   constructor(private readonly accessService: AccessService) {}
 
+  // Gate taps come from desk/turnstile sessions only; card UIDs are not secrets (BUG-01).
+  @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_MANAGER, UserRole.FRONT_DESK)
   @Post('verify')
   @HttpCode(HttpStatus.OK)
   verifyAccess(

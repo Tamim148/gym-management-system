@@ -113,7 +113,7 @@ export default function LoginPage() {
 
         <section className="flex flex-col overflow-hidden rounded-2xl border border-steel bg-iron">
           <div className="relative h-64 lg:h-80">
-            <Image src="/images/red-led-rack.jpg" alt="Squat racks under red light at a Vintage Aesthetics club" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-top" />
+            <Image src="/images/red-led-rack.jpg" alt="Squat racks under red light at a Vintage Aesthetics club" fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-top" />
             <div className="absolute inset-0 bg-linear-to-t from-black via-black/50 to-transparent" />
             <p data-theme="dark" className="absolute inset-x-0 bottom-0 p-6 font-display text-3xl leading-none font-extrabold text-chalk uppercase">
               Gulshan · Dhanmondi · Uttara

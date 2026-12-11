@@ -90,7 +90,7 @@ export function Hero({ branches, live }: { branches: BranchItem[]; live: boolean
   const totalMax = branches.reduce((sum, b) => sum + b.maxOccupancy, 0);
 
   return (
-    <section ref={sectionRef} className="relative isolate flex min-h-svh flex-col overflow-hidden bg-black">
+    <section id="top" ref={sectionRef} className="relative isolate flex min-h-svh flex-col overflow-hidden bg-black">
       <div className="absolute inset-0 -z-10" aria-hidden="true">
         {HERO_REELS.map((reel, i) =>
           mounted.has(i) ? (

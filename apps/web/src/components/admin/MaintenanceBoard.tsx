@@ -91,7 +91,7 @@ export function MaintenanceBoard({
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {col.status !== TicketStatus.IN_PROGRESS ? (
                           <button type="button" disabled={pending} onClick={() => void move(t, TicketStatus.IN_PROGRESS)} className="min-h-10 rounded-lg bg-amber-500/20 px-2.5 text-xs font-bold text-amber-700 hover:bg-amber-500/30 disabled:opacity-50">
-                            Start work
+                            {col.status === TicketStatus.RESOLVED ? 'Reopen' : 'Start work'}
                           </button>
                         ) : null}
                         {col.status !== TicketStatus.RESOLVED ? (

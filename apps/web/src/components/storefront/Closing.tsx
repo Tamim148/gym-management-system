@@ -35,7 +35,7 @@ export function ClosingCta() {
 
 export function SiteFooter({ branches }: { branches: BranchItem[] }) {
   return (
-    <footer className="bg-black pb-24 md:pb-10">
+    <footer id="contact" className="scroll-mt-20 bg-black pb-24 md:pb-10">
       <div className="border-b border-steel">
         <ul className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-6 gap-y-2 px-4 py-5 font-display text-sm font-bold tracking-[0.15em] text-silver uppercase md:px-6">
           {VALUE_POINTS.map((p) => (

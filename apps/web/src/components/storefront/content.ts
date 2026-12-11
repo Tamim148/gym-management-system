@@ -1,12 +1,19 @@
 import { BRANCH_CODES } from '@vintage/shared';
 
-export const NAV_LINKS = [
+// Split around the centred crest (desktop); the phone menu lists all of them in this order.
+export const NAV_LEFT = [
+  { href: '#top', label: 'Home' },
   { href: '#locations', label: 'Locations' },
   { href: '#training', label: 'Training' },
   { href: '#memberships', label: 'Memberships' },
-  { href: '#free-pass', label: 'Free Pass' },
-  { href: '#faq', label: 'FAQ' },
 ] as const;
+export const NAV_RIGHT = [{ href: '#free-pass', label: 'Free Pass' }] as const;
+export const NAV_MORE = [
+  { href: '#faq', label: 'FAQ' },
+  { href: '/login', label: 'Member & staff login' },
+] as const;
+// shortcut: there is no phone, email or contact form yet, so "Contact us" goes to the club addresses in the footer; point it at a phone or WhatsApp link once the gym provides one.
+export const CONTACT_HREF = '#contact';
 
 export const VALUE_POINTS = [
   '24/7 member access',

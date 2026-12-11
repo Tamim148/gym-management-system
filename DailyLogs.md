@@ -4,6 +4,16 @@ A simple, plain-language record of every Git push across any branch (newest upda
 
 ---
 
+## 2026-12-11 — Storefront Header Redesign & Admin/Login UI Polish
+
+- **Branch Pushed:** `pikachu`
+- **What Changed:**
+  - **Storefront Navigation:** Rebuilt the header (`SiteHeader.tsx`, `content.ts`) around a centered crest with split desktop links, a `More` dropdown (FAQ + Member & staff login), active section highlights, `#top`/`#contact` anchors (`Hero.tsx`, `Closing.tsx`), and an updated mobile menu.
+  - **Admin & Login Polish:** Added `priority` to the login hero image (`login/page.tsx`), fixed Churn Radar member-name typography (`ChurnRadar.tsx`), labeled resolved-ticket transitions as `Reopen` (`MaintenanceBoard.tsx`), and prevented grid overflow in the Security panel (`SecurityPanel.tsx`).
+- **Status:** `npm run lint` and `npm run build` (all 16 web routes) passed.
+
+---
+
 ## 2026-12-10 — CI Dependency Security Audit Fixes
 
 - **Branch Pushed:** `pikachu`

@@ -30,7 +30,7 @@ export function SecurityPanel({
 
   return (
     <section id="security" className="grid scroll-mt-32 gap-5 lg:grid-cols-12">
-      <div className="va-card p-5 lg:col-span-5">
+      <div className="va-card min-w-0 p-5 lg:col-span-5">
         <h2 className="mb-4 flex items-center gap-2.5 border-b border-steel pb-3 font-display text-2xl font-bold uppercase">
           <Flag className="h-5 w-5 text-crimson" aria-hidden="true" />
           Feature flags
@@ -59,7 +59,7 @@ export function SecurityPanel({
         </ul>
       </div>
 
-      <div className="va-card p-5 lg:col-span-7">
+      <div className="va-card min-w-0 p-5 lg:col-span-7">
         <h2 className="mb-4 flex items-center gap-2.5 border-b border-steel pb-3 font-display text-2xl font-bold uppercase">
           <Shield className="h-5 w-5 text-emerald-600" aria-hidden="true" />
           Audit log
@@ -77,7 +77,8 @@ export function SecurityPanel({
             <tbody className="divide-y divide-steel">
               {auditLogs.slice(0, 12).map((log) => (
                 <tr key={log.id}>
-                  <td className="py-2.5 pr-3 font-mono font-bold text-crimson">{log.action}</td>
+                  {/* Crimson only for security detections; routine actions stay neutral so alarms stand out. */}
+                  <td className={`py-2.5 pr-3 font-mono font-bold ${log.action.endsWith('_DETECTED') ? 'text-crimson' : 'text-chalk'}`}>{log.action}</td>
                   <td className="py-2.5 pr-3">{log.actorName ?? log.actorRole ?? 'System'}</td>
                   <td className="py-2.5 pr-3 font-mono text-chrome">{log.targetType ?? '–'}</td>
                   <td className="py-2.5 text-chrome tabular-nums">{new Date(log.createdAt).toLocaleString()}</td>

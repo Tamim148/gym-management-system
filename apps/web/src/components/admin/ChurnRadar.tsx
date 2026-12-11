@@ -30,7 +30,7 @@ export function ChurnRadar({ items, notify }: { items: ChurnRadarItem[]; notify:
             <li key={item.userId} className="flex flex-col justify-between rounded-xl border border-steel bg-obsidian p-4">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-xl font-bold uppercase">{item.fullName}</span>
+                  <span className="text-base font-bold">{item.fullName}</span>
                   <span className="rounded-full bg-access-denied/15 px-2.5 py-0.5 text-xs font-extrabold text-access-denied tabular-nums">
                     Risk {Math.round(item.churnRiskScore * 100)}%
                   </span>

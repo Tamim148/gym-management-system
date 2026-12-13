@@ -277,6 +277,7 @@ export default function DeskPage() {
         plan={plans[0] ?? null}
         targetUserId={profile?.id}
         targetUserName={profile?.fullName}
+        initialTab="CASH"
         onSuccess={refreshProfile}
       />
 

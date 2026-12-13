@@ -4,6 +4,17 @@ A simple, plain-language record of every Git push across any branch (newest upda
 
 ---
 
+## 2026-12-13 — Billing Checkout Guard (BUG-02 Follow-Up) & Desk Cash Default
+
+- **Branch Pushed:** `pikachu`
+- **What Changed:**
+  - **Billing Security Guard:** When `ENABLE_DEV_SIMULATOR` is off or unset, `POST /api/billing/checkout` now returns `403` unless reception staff (`SUPER_ADMIN`, `BRANCH_MANAGER`, `FRONT_DESK`) record a `CASH` or `POS_TERMINAL` sale (`billing.service.ts`), covered by 9 new unit tests (`billing.service.spec.ts`).
+  - **Front-Desk Checkout UX:** Added `initialTab` to `MockCheckoutModal.tsx` and defaulted the `/desk` portal to open on the `CASH` tab.
+  - **QA Reports:** Documented the follow-up in `docs/testing/BUG_REPORT.md` and refreshed `tests/api/results/`.
+- **Status:** `npm run lint`, `npm run build` (all 16 web routes), 32 unit tests, and 8 E2E Jest tests passed.
+
+---
+
 ## 2026-12-11 — Storefront Header Redesign & Admin/Login UI Polish
 
 - **Branch Pushed:** `pikachu`

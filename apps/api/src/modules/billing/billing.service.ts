@@ -18,6 +18,7 @@ import {
   FreezeSubscriptionDto,
   MockIpnWebhookDto,
   NotificationTriggerType,
+  PaymentMethod,
   PaymentStatus,
   RequestAuthContext,
   SettleDueDto,
@@ -33,6 +34,9 @@ import { assertSameBranch, resolveBranchFilter } from '../../common/branch-scope
 import { PrismaService } from '../../prisma/prisma.service';
 import { withRlsContext } from '../../prisma/rls.helper';
 import { NotificationsService } from '../notifications/notifications.service';
+
+const RECEPTION_ROLES: UserRole[] = [UserRole.SUPER_ADMIN, UserRole.BRANCH_MANAGER, UserRole.FRONT_DESK];
+const RECEPTION_METHODS: string[] = [PaymentMethod.CASH, PaymentMethod.POS_TERMINAL];
 
 interface PendingCheckoutMeta {
   userId: string;
@@ -190,6 +194,22 @@ export class BillingService {
     actor: RequestAuthContext,
     dto: CheckoutRequestDto,
   ): Promise<CheckoutResponse> {
+    // Checkout takes the caller's word that money moved, so outside the simulator only reception may record a sale.
+    if (
+      process.env.ENABLE_DEV_SIMULATOR !== 'true' &&
+      !(
+        RECEPTION_ROLES.includes(actor.role) &&
+        RECEPTION_METHODS.includes(dto.paymentMethod) &&
+        dto.simulateMode === 'SUCCESS'
+      )
+    ) {
+      throw new ForbiddenException(
+        RECEPTION_ROLES.includes(actor.role)
+          ? 'Online payment is not available yet. Record this sale as cash or card terminal.'
+          : 'Online payment is not available yet. Please pay at reception to start your plan.',
+      );
+    }
+
     const targetUserId = dto.userId ?? actor.userId;
 
     const targetUser = await withSystemRls(this.prisma, (tx) =>

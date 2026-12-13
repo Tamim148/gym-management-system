@@ -29,6 +29,7 @@ interface MockCheckoutModalProps {
   plan: MembershipPlanItem | null;
   targetUserId?: string;
   targetUserName?: string;
+  initialTab?: GatewayTab;
   onSuccess?: (result: CheckoutResponse) => void;
 }
 
@@ -77,9 +78,10 @@ export function MockCheckoutModal({
   plan,
   targetUserId,
   targetUserName,
+  initialTab = 'BKASH',
   onSuccess,
 }: MockCheckoutModalProps) {
-  const [activeTab, setActiveTab] = useState<GatewayTab>('BKASH');
+  const [activeTab, setActiveTab] = useState<GatewayTab>(initialTab);
   const [promoCode, setPromoCode] = useState('');
   const [walletAccount, setWalletAccount] = useState('+8801819887766');
   const [isPartial, setIsPartial] = useState(false);

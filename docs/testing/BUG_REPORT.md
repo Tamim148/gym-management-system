@@ -118,6 +118,8 @@ These were suspected while reading the code, and the run shows they work:
 
 **Status:** Fixed 2026-12-09. Checkout no longer returns `ipnSignature`. The mock checkout calls `POST /api/billing/payments/:gatewayRef/simulate-ipn`, which needs `ENABLE_DEV_SIMULATOR=true`, checks the caller owns the payment (or is staff of that branch) and signs on the server.
 
+Follow-up 2026-12-13: `checkout` itself still accepted `simulateMode: "SUCCESS"` from any caller. With `ENABLE_DEV_SIMULATOR` off it now returns 403, except for reception staff recording a `CASH` or `POS_TERMINAL` sale (`billing.service.spec.ts`).
+
 **Area and endpoints:**
 - `POST /api/billing/checkout`
 - `POST /api/billing/payments/ipn`

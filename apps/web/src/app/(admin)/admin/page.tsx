@@ -76,7 +76,7 @@ export default function AdminPage() {
       const [b, k, c, ch, eq, t, f, a] = await Promise.all([
         apiGet<BranchItem[]>('/api/branches'),
         apiGet<AdminKpisResponse>('/api/admin/kpis'),
-        apiGet<CampaignItem[]>('/api/billing/campaigns'),
+        apiGet<CampaignItem[]>('/api/billing/campaigns/all'),
         apiGet<ChurnRadarItem[]>('/api/admin/churn-radar'),
         apiGet<EquipmentAssetItem[]>('/api/facility/equipment'),
         apiGet<MaintenanceTicketItem[]>('/api/facility/tickets'),

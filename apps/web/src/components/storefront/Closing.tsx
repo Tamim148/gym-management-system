@@ -21,12 +21,12 @@ export function ClosingCta() {
             Become a member
             <CtaArrow />
           </Link>
-          <a
-            href="#locations"
+          <Link
+            href="/#locations"
             className="inline-flex min-h-[52px] items-center rounded-xl border-2 border-white/70 px-8 text-base font-bold tracking-wider text-white uppercase transition-[background-color,scale] duration-150 ease-out hover:bg-white/10 motion-safe:active:scale-[0.97]"
           >
             Find a club
-          </a>
+          </Link>
         </div>
       </div>
     </section>
@@ -65,8 +65,6 @@ export function SiteFooter({ branches }: { branches: BranchItem[] }) {
           <ul className="mt-3 space-y-2 text-sm text-chrome">
             <li><Link href="/login" className="hover:text-chalk">Member & staff login</Link></li>
             <li><Link href="/onboard" className="hover:text-chalk">Join online</Link></li>
-            <li><Link href="/simulator" className="hover:text-chalk">Hardware simulator</Link></li>
-            <li><Link href="/dev-inbox" className="hover:text-chalk">Dev inbox</Link></li>
           </ul>
         </nav>
       </div>

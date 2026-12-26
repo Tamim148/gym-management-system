@@ -12,6 +12,9 @@ import { withSystemRls } from '../../common/rls-utils';
 import { assertSameBranch } from '../../common/branch-scope';
 import { PrismaService } from '../../prisma/prisma.service';
 
+const BUSY_HOURS_WEEKS = 8;
+const BUSY_HOURS_MIN_VISIT_HOURS = 300;
+
 const STAFFED_HOURS = '06:00 AM – 11:00 PM (24/7 Member RFID)';
 
 interface ActiveTrainerRow {
@@ -99,6 +102,37 @@ export class BranchesService {
         coaches,
       };
     });
+  }
+
+  /**
+   * How full the floor gets by Dhaka weekday (0 = Sunday) and hour, as a percentage of the busiest hour in the last
+   * 8 weeks. A visit counts in every hour it touches, for at most 90 minutes: without exit readers, checkedOutAt is
+   * often the clean-up job closing the visit hours later.
+   * Public, so it never exposes head counts, and returns no days until there is enough history to mean something.
+   */
+  async busyHours(branchId: string) {
+    const rows = await withSystemRls(
+      this.prisma,
+      (tx) => tx.$queryRaw<{ dow: number; hour: number; visits: number }[]>`
+        SELECT EXTRACT(DOW FROM t)::int AS dow, EXTRACT(HOUR FROM t)::int AS hour, COUNT(*)::int AS visits
+        FROM "AttendanceLog",
+          LATERAL generate_series(
+            date_trunc('hour', "scannedAt" AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Dhaka'),
+            LEAST("checkedOutAt", "scannedAt" + interval '90 minutes') AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Dhaka',
+            interval '1 hour'
+          ) AS t
+        WHERE "branchId" = ${branchId}
+          AND "entryStatus" IN ('ALLOWED', 'MANUAL_OVERRIDE')
+          AND "scannedAt" >= ${new Date(Date.now() - BUSY_HOURS_WEEKS * 7 * 24 * 60 * 60 * 1000)}
+        GROUP BY 1, 2`,
+    );
+    const total = rows.reduce((sum, r) => sum + r.visits, 0);
+    if (total < BUSY_HOURS_MIN_VISIT_HOURS) return { weeks: BUSY_HOURS_WEEKS, days: null };
+
+    const peak = Math.max(...rows.map((r) => r.visits));
+    const days = Array.from({ length: 7 }, () => new Array<number>(24).fill(0));
+    for (const r of rows) days[r.dow][r.hour] = Math.round((r.visits / peak) * 100);
+    return { weeks: BUSY_HOURS_WEEKS, days };
   }
 
   async setEdgeStatus(

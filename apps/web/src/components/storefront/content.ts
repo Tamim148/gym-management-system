@@ -2,14 +2,14 @@ import { BRANCH_CODES } from '@vintage/shared';
 
 // Split around the centred crest (desktop); the phone menu lists all of them in this order.
 export const NAV_LEFT = [
-  { href: '#top', label: 'Home' },
-  { href: '#locations', label: 'Locations' },
-  { href: '#training', label: 'Training' },
-  { href: '#memberships', label: 'Memberships' },
+  { href: '/#top', label: 'Home' },
+  { href: '/#locations', label: 'Locations' },
+  { href: '/#training', label: 'Training' },
+  { href: '/#memberships', label: 'Memberships' },
 ] as const;
-export const NAV_RIGHT = [{ href: '#free-pass', label: 'Free Pass' }] as const;
+export const NAV_RIGHT = [{ href: '/#free-pass', label: 'Free Pass' }] as const;
 export const NAV_MORE = [
-  { href: '#faq', label: 'FAQ' },
+  { href: '/#faq', label: 'FAQ' },
   { href: '/login', label: 'Member & staff login' },
 ] as const;
 // shortcut: there is no phone, email or contact form yet, so "Contact us" goes to the club addresses in the footer; point it at a phone or WhatsApp link once the gym provides one.
@@ -58,7 +58,7 @@ export const FAQS = [
   },
   {
     q: 'Can I train across Gulshan-1, Dhanmondi, and Uttara?',
-    a: 'Home Club plans unlock your primary branch. The 3-Branch Roaming VIP plan opens every turnstile and smart locker across all Dhaka locations.',
+    a: 'Monthly Standard opens your home club. All-Access VIP opens every turnstile and smart locker at all three.',
   },
   {
     q: 'What is the Off-Peak 1 PM–3 PM window?',
@@ -69,6 +69,43 @@ export const FAQS = [
     a: 'Yes. Freeze an active membership from the member app for 3 to 30 days and your expiry date moves back automatically.',
   },
 ] as const;
+
+export interface ClubStop {
+  key: string;
+  label: string;
+  title: string;
+  text: string;
+  /** Seconds in the walk clip where this stop is on screen. */
+  from: number;
+  to: number;
+}
+
+export interface Club {
+  slug: string;
+  code: string;
+  label: string;
+  mapNote: string;
+  stops: ClubStop[];
+}
+
+// Clubs with their own page at /clubs/<slug>. Media: videos/clubs/<slug>-walk-*.mp4, images/clubs/<slug>-<stop key>-*.jpg
+// and <slug>-map-*.jpg, each as -wide (landscape screens) and -tall (portrait).
+// Stop text only says what the footage shows; the front desk belongs to the page intro.
+export const CLUBS: Club[] = [
+  {
+    slug: 'gulshan',
+    code: BRANCH_CODES.GULSHAN,
+    label: 'Gulshan-1',
+    mapNote: 'Road 12 is marked in red, just west of the Gulshan-1 circle.',
+    stops: [
+      { key: 'desk', label: 'Desk', title: 'Front desk', text: '', from: 0, to: 0.35 },
+      { key: 'cables', label: 'Cables', title: 'Cable tower', text: 'First thing past the desk, with a scale right beside it.', from: 0.85, to: 1.35 },
+      { key: 'cardio', label: 'Cardio', title: 'Cardio row', text: 'Treadmills, bikes and ellipticals along the glass wall.', from: 3.2, to: 5.5 },
+      { key: 'back', label: 'Plates', title: 'Plate-loaded', text: 'Machines you load yourself, so you choose the jumps.', from: 6.05, to: 6.7 },
+      { key: 'legs', label: 'Legs', title: 'Leg press', text: 'Leg press and leg extension, side by side against the glass.', from: 7.75, to: 10.3 },
+    ],
+  },
+];
 
 export function occupancyPct(current: number, max: number): number {
   if (!max) return 0;

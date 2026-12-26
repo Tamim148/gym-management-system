@@ -40,6 +40,7 @@ export class SchedulingService {
     branchId?: string;
     trainerId?: string;
     includeCancelled?: boolean;
+    upcoming?: boolean;
   }): Promise<SessionWithAvailability[]> {
     const sessions = await withSystemRls(this.prisma, (tx) =>
       tx.session.findMany({
@@ -47,6 +48,7 @@ export class SchedulingService {
           ...(filters.branchId ? { branchId: filters.branchId } : {}),
           ...(filters.trainerId ? { trainerId: filters.trainerId } : {}),
           ...(!filters.includeCancelled ? { isCancelled: false } : {}),
+          ...(filters.upcoming ? { startTime: { gt: new Date() } } : {}),
         },
         include: {
           trainer: { select: { fullName: true } },
@@ -109,6 +111,23 @@ export class SchedulingService {
           : false,
       };
     });
+  }
+
+  /** Public club timetable: group classes for the next 7 days. PT is left out because a 1-on-1 slot is one member's appointment. */
+  async listTimetable(branchId: string) {
+    const until = Date.now() + 7 * 24 * 60 * 60 * 1000;
+    const sessions = await this.listSessions({ branchId, upcoming: true });
+    return sessions
+      .filter((s) => s.type === SessionType.GROUP_CLASS && new Date(s.startTime).getTime() <= until)
+      .map((s) => ({
+        id: s.id,
+        title: s.title,
+        trainerName: s.trainerName,
+        zoneName: s.zoneName,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        spotsLeft: Math.max(0, s.maxCapacity - s.confirmedCount),
+      }));
   }
 
   async listMyBookings(userId: string) {
@@ -378,6 +397,9 @@ export class SchedulingService {
       });
       if (!session || session.isCancelled) {
         throw new NotFoundException('Session not found or cancelled');
+      }
+      if (session.startTime <= new Date()) {
+        throw new ConflictException('This class has already started');
       }
 
       // Same membership rules as the gate, judged at class time (BUG-04).

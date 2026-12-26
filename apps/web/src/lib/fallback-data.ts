@@ -2,7 +2,8 @@ import { BRANCH_CODES, BillingCycle } from '@vintage/shared';
 import type { BranchItem, MembershipPlanItem } from './types';
 
 // Shown when the API is unreachable (static preview, cold Render start). Mirrors prisma/seed.ts.
-// Branch details, coaches and prices are not final: see apps/web/PRODUCT.md.
+// Keep plan ids, names and prices identical to that file, and list plans by price like the API does.
+// Branch details and prices are not final: see apps/web/PRODUCT.md.
 export const FALLBACK_BRANCHES: BranchItem[] = [
   {
     id: '10000000-0000-4000-8000-000000000001',
@@ -13,10 +14,6 @@ export const FALLBACK_BRANCHES: BranchItem[] = [
     currentOccupancy: 34,
     edgeNodeOnline: true,
     staffedHours: '06:00 AM – 11:00 PM (24/7 Member RFID)',
-    coaches: [
-      { id: 'c1', fullName: 'Coach Arif Rahman', specialty: 'Strength & Hypertrophy', branchCode: BRANCH_CODES.GULSHAN },
-      { id: 'c2', fullName: 'Coach Nabila Karim', specialty: 'Athletic Conditioning', branchCode: BRANCH_CODES.GULSHAN },
-    ],
   },
   {
     id: '10000000-0000-4000-8000-000000000002',
@@ -27,10 +24,6 @@ export const FALLBACK_BRANCHES: BranchItem[] = [
     currentOccupancy: 28,
     edgeNodeOnline: true,
     staffedHours: '06:00 AM – 11:00 PM (24/7 Member RFID)',
-    coaches: [
-      { id: 'c3', fullName: 'Coach Tariqul Hasan', specialty: 'Powerlifting & Squat', branchCode: BRANCH_CODES.DHANMONDI },
-      { id: 'c4', fullName: 'Coach Samira Chowdhury', specialty: 'Mobility & HIIT', branchCode: BRANCH_CODES.DHANMONDI },
-    ],
   },
   {
     id: '10000000-0000-4000-8000-000000000003',
@@ -40,54 +33,47 @@ export const FALLBACK_BRANCHES: BranchItem[] = [
     maxOccupancy: 60,
     currentOccupancy: 19,
     edgeNodeOnline: true,
-    staffedHours: '07:00 AM – 10:30 PM (24/7 Member RFID)',
-    coaches: [
-      { id: 'c5', fullName: 'Coach Farhan Mahmud', specialty: 'Olympic Lifting', branchCode: BRANCH_CODES.UTTARA },
-      { id: 'c6', fullName: 'Coach Zara Hossain', specialty: 'Metabolic Burn', branchCode: BRANCH_CODES.UTTARA },
-    ],
+    staffedHours: '06:00 AM – 11:00 PM (24/7 Member RFID)',
   },
 ];
 
 export const FALLBACK_PLANS: MembershipPlanItem[] = [
   {
-    id: '20000000-0000-4000-8000-000000000001',
-    name: 'Off-Peak Iron (1 PM–3 PM)',
+    id: '20000000-0000-4000-8000-000000000003',
+    name: 'Off-Peak Iron Saver (1 PM - 3 PM)',
     billingCycle: BillingCycle.MONTHLY,
-    priceBdt: 2500,
+    priceBdt: 2400,
     durationDays: 30,
-    sessionCredits: 4,
     roamingEnabled: false,
     offPeakOnly: true,
     offPeakStartHour: 13,
     offPeakEndHour: 15,
   },
   {
-    id: '20000000-0000-4000-8000-000000000002',
-    name: 'Monthly Home Club',
+    id: '20000000-0000-4000-8000-000000000001',
+    name: 'Monthly Standard (Single Branch)',
     billingCycle: BillingCycle.MONTHLY,
     priceBdt: 3500,
     durationDays: 30,
-    sessionCredits: 6,
     roamingEnabled: false,
     offPeakOnly: false,
   },
   {
-    id: '20000000-0000-4000-8000-000000000003',
-    name: 'Quarterly Iron Standard',
-    billingCycle: BillingCycle.QUARTERLY,
-    priceBdt: 9500,
-    durationDays: 90,
-    sessionCredits: 18,
-    roamingEnabled: false,
+    id: '20000000-0000-4000-8000-000000000002',
+    name: 'All-Access VIP (All 3 Branches)',
+    billingCycle: BillingCycle.MONTHLY,
+    priceBdt: 5500,
+    durationDays: 30,
+    roamingEnabled: true,
     offPeakOnly: false,
   },
   {
     id: '20000000-0000-4000-8000-000000000004',
-    name: '3-Branch Roaming VIP',
-    billingCycle: BillingCycle.QUARTERLY,
-    priceBdt: 14500,
+    name: '10-Session Personal Training Pack',
+    billingCycle: BillingCycle.SESSION_PACK,
+    priceBdt: 12000,
     durationDays: 90,
-    sessionCredits: 30,
+    sessionCredits: 10,
     roamingEnabled: true,
     offPeakOnly: false,
   },

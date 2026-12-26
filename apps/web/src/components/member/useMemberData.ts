@@ -5,7 +5,7 @@ import type { AuthUserProfile, MemberQuickProfile } from '@vintage/shared';
 import { apiGet } from '@/lib/api';
 import type {
   BranchItem,
-  CampaignItem,
+  OfferItem,
   MembershipPlanItem,
   SmartLockerItem,
   SubscriptionItem,
@@ -20,7 +20,7 @@ export function useMemberData(user: AuthUserProfile | null) {
   const [branchId, setBranchId] = useState('');
   const [subscriptions, setSubscriptions] = useState<SubscriptionItem[]>([]);
   const [plans, setPlans] = useState<MembershipPlanItem[]>([]);
-  const [campaigns, setCampaigns] = useState<CampaignItem[]>([]);
+  const [campaigns, setCampaigns] = useState<OfferItem[]>([]);
   const [profile, setProfile] = useState<MemberQuickProfile | null>(null);
   const [family, setFamily] = useState<UserSummaryItem[]>([]);
   const [sessions, setSessions] = useState<TrainerSessionItem[]>([]);
@@ -29,7 +29,7 @@ export function useMemberData(user: AuthUserProfile | null) {
   const loadBranchData = useCallback(async (id: string) => {
     const q = encodeURIComponent(id);
     const [s, l] = await Promise.all([
-      apiGet<TrainerSessionItem[]>(`/api/scheduling/sessions?branchId=${q}`).catch(() => []),
+      apiGet<TrainerSessionItem[]>(`/api/scheduling/sessions?branchId=${q}&upcoming=true`).catch(() => []),
       apiGet<SmartLockerItem[]>(`/api/facility/lockers?branchId=${q}`).catch(() => []),
     ]);
     setSessions(s);
@@ -44,7 +44,7 @@ export function useMemberData(user: AuthUserProfile | null) {
           apiGet<BranchItem[]>('/api/branches'),
           apiGet<SubscriptionItem[]>('/api/billing/subscriptions'),
           apiGet<MembershipPlanItem[]>('/api/billing/plans'),
-          apiGet<CampaignItem[]>('/api/billing/campaigns'),
+          apiGet<OfferItem[]>('/api/billing/campaigns'),
           apiGet<MemberQuickProfile>(`/api/users/${user.id}/quick-profile`).catch(() => null),
           apiGet<UserSummaryItem[]>('/api/users').catch(() => []),
         ]);
@@ -53,7 +53,7 @@ export function useMemberData(user: AuthUserProfile | null) {
         setBranchId(target);
         setSubscriptions(subs);
         setPlans(p);
-        setCampaigns(c.filter((x) => x.isActive));
+        setCampaigns(c);
         setProfile(prof);
         setFamily(users.filter((u) => u.primaryPayerId === user.id));
         if (target) await loadBranchData(target);

@@ -319,7 +319,7 @@ Check public catalog ordering and public campaign redaction.
 | Case | Test Step and Expected Result | Status | Bug / Ref |
 | --- | --- | --- | --- |
 | P-01 | Send `GET /billing/plans`. The API returns HTTP 200 with at least 4 plans sorted from lowest to highest price. | PASS | |
-| P-02 | Send `GET /billing/campaigns`. The API hides paused/expired promo codes and omits internal `maxRedemptions` and `redemptionCount`. | BUG (UPDATE) | BUG-20 |
+| P-02 | Send `GET /billing/campaigns`. The API hides paused/expired promo codes and omits internal `maxRedemptions` and `redemptionCount`. `GET /billing/campaigns/all` gives the owner the full list and gives a member HTTP 403. | PASS | |
 
 ### MS-05.2: Checkout, Promo Codes, and Family Discounts
 
@@ -478,6 +478,8 @@ Check cancellation audits, credit safety, attendance transitions, and trainer ro
 | S-33 | Enable the booked-session approval flag and delete a booked session as a trainer. The API holds the deletion for admin approval. | PLANNED | PRD §5 Rule 1 |
 | S-35 | Mark a confirmed past booking as `NO_SHOW` as the session's trainer. The API returns HTTP 200 and saves `NO_SHOW`. | PLANNED | App Flow §3 |
 | S-37 | Read class attendee roster as the assigned trainer and as another trainer. Assigned trainer gets HTTP 200; other trainer gets HTTP 403. | PLANNED | RLS §2 |
+| S-38 | Book a started class directly and through the assistant. The API returns HTTP 409 and 404. The `upcoming=true` list omits the class. | PASS | BUG-33 (fixed) |
+| S-39 | Send `GET /scheduling/timetable` without a login. The API returns the group classes for the next 7 days, without PT sessions or booking details. | PASS | |
 
 ---
 
@@ -539,6 +541,7 @@ Check public branch info and edge-node toggle authorization across all roles.
 | B-02 | Toggle `edgeNodeOnline` to `false` and back to `true` as branch manager. The API returns HTTP 200 for both updates. | PASS | |
 | B-03 | Toggle edge status for another branch, as a member, or with a string value. The API returns HTTP 403, 403, and 400. | PASS | |
 | B-04 | Send `PATCH /branches/:id/edge-status` as `TRAINER` (HTTP 403) and check `FRONT_DESK` access against RLS §2 (manager/owner only). | PLANNED | RLS §2 |
+| B-05 | Send `GET /branches/:id/busy-hours` without a login. The API returns percentages of the peak hour and no head counts. | PASS | |
 
 ---
 

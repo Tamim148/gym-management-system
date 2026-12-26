@@ -542,7 +542,10 @@ async function main() {
     const r = expect(await get('/billing/campaigns'), 200);
     const codes = r.json.map((c: any) => c.promoCode);
     ok(!codes.includes('TSTPAUSED') && !codes.includes('TSTEIDOLD'), 'inactive/expired codes are public');
-  }, 'BUG-20');
+    ok(r.json.every((c: any) => c.redemptionCount === undefined), 'redemption counts are public');
+    expect(await get('/billing/campaigns/all', { as: 'rumana' }), 403, 'member full list: ');
+    ok((expect(await get('/billing/campaigns/all', { as: 'admin' }), 200).json as any[]).some((c) => c.promoCode === 'TSTPAUSED'), 'admin list misses paused codes');
+  });
   await t('P-03', 'Billing', 'Member with no plan buys Monthly by bKash and can enter', async () => {
     const r = expect(await post('/billing/checkout', { planId: PLANS.STD, paymentMethod: 'MOCK_BKASH' }, { as: 'moushumi' }), 201);
     eq(r.json.status, 'CLEARED', 'status');
@@ -574,7 +577,7 @@ async function main() {
   await t('P-09', 'Billing', 'A failed payment does not use up a promo redemption', async () => {
     const r = expect(await post('/billing/checkout', { planId: PLANS.STD, paymentMethod: 'MOCK_BKASH', promoCode: 'TSTEKUSHEY', simulateMode: 'FAIL' }, { as: 'rumana' }), 201);
     eq(r.json.status, 'FAILED', 'status');
-    const c = (expect(await get('/billing/campaigns'), 200).json as any[]).find((x) => x.promoCode === 'TSTEKUSHEY');
+    const c = (expect(await get('/billing/campaigns/all', { as: 'admin' }), 200).json as any[]).find((x) => x.promoCode === 'TSTEKUSHEY');
     eq(c.redemptionCount, 0, 'redemptionCount');
   }, 'BUG-08');
   await t('P-10', 'Billing', 'Payer buys for a dependent with the 15% family discount', async () => {
@@ -810,6 +813,19 @@ async function main() {
   await t('S-27', 'Scheduling', 'Member cannot cancel another member’s booking', async () => {
     expect(await del(`/scheduling/bookings/${BOOKINGS.nasrinFull}`, undefined, { as: 'tahmina' }), 403);
   });
+  await t('S-38', 'Scheduling', 'A class that has started cannot be booked, by hand or by the assistant', async () => {
+    expect(await post(`/scheduling/sessions/${SESSIONS.pastClass}/book`, undefined, { as: 'rumana' }), 409, 'book: ');
+    expect(await post('/ai/chat', { prompt: 'book this class', confirmAction: { actionType: 'BOOK_CLASS', targetId: SESSIONS.pastClass } }, { as: 'rumana' }), 404, 'assistant: ');
+    const list = expect(await get('/scheduling/sessions?upcoming=true', { as: 'rumana' }), 200).json as any[];
+    ok(!list.some((s) => s.id === SESSIONS.pastClass), 'past class listed as upcoming');
+  });
+  await t('S-39', 'Scheduling', 'Public timetable shows upcoming group classes only, without booking details', async () => {
+    const r = expect(await get(`/scheduling/timetable?branchId=${B.G}`), 200).json as any[];
+    ok(r.some((s) => s.id === SESSIONS.offPeak), 'group class missing');
+    ok(!r.some((s) => [SESSIONS.ptJahid1, SESSIONS.pastClass, SESSIONS.cancelled].includes(s.id)), 'PT, past or cancelled class is public');
+    ok(r.every((s) => s.confirmedCount === undefined && s.waitlistCount === undefined), 'booking counts are public');
+    expect(await get('/scheduling/timetable'), 400, 'no branch: ');
+  });
 
   // ============================================================ FACILITY
   await t('F-01', 'Facility', 'Front desk lists own-branch lockers with occupant', async () => {
@@ -886,6 +902,15 @@ async function main() {
     const uttara = r.json.find((b: any) => b.id === B.U);
     ok(uttara.coaches.some((c: any) => c.id === pid('trainer.uttara')), 'Uttara coach missing');
     ok(uttara.staffedHours, 'staffedHours missing');
+  });
+  await t('B-05', 'Branches', 'Public busy hours give percentages of the peak hour, never head counts', async () => {
+    const r = expect(await get(`/branches/${B.G}/busy-hours`), 200).json;
+    if (r.days) {
+      eq(r.days.length, 7, 'days');
+      ok(r.days.every((d: number[]) => d.length === 24 && d.every((v) => v >= 0 && v <= 100)), 'not 24 percentages per day');
+      eq(Math.max(...r.days.flat()), 100, 'peak hour');
+    }
+    expect(await get('/branches/not-a-uuid/busy-hours'), 400, 'bad id: ');
   });
   await t('B-02', 'Branches', 'Manager flips own edge node offline and back', async () => {
     eq(expect(await patch(`/branches/${B.G}/edge-status`, { edgeNodeOnline: false }, { as: 'manager.gulshan' }), 200).json.edgeNodeOnline, false, 'offline');

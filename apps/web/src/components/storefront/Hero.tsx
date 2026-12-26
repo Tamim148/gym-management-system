@@ -6,6 +6,7 @@ import { Pause, Play } from 'lucide-react';
 import { buttonClass, CtaArrow } from '@/components/ui/Button';
 import type { BranchItem } from '@/lib/types';
 import { HERO_REELS, occupancyPct, VALUE_POINTS } from './content';
+import { useMotionAllowed } from './hooks';
 
 // Place in the load sequence (see .va-rise in globals.css).
 const step = (i: number) => ({ '--i': i }) as CSSProperties;
@@ -17,23 +18,13 @@ export function Hero({ branches, live }: { branches: BranchItem[]; live: boolean
   const [active, setActive] = useState(0);
   // Layers whose media is in the DOM: the one on screen and the one after it, so the next clip is ready.
   const [mounted, setMounted] = useState<ReadonlySet<number>>(() => new Set([0, 1]));
-  // Decided on the client only (reduced motion, Data Saver), so the server render is always the still.
-  const [motion, setMotion] = useState(false);
+  const motion = useMotionAllowed();
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(true);
   const [filled, setFilled] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const progress = useRef<(HTMLSpanElement | null)[]>([]);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    const update = () => setMotion(!mq.matches && !saveData);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
 
   // Crowd bars fill once the headline has risen, so the eye lands on them last.
   useEffect(() => {

@@ -52,7 +52,8 @@ const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 /** A time on `daysAgo` between 6am and 10pm, never in the future. */
 function visitTime(daysAgo: number): Date {
   const d = new Date(startOfToday.getTime() - daysAgo * DAY);
-  d.setHours(int(6, 21), int(0, 59), int(0, 59));
+  // Weighted like a real floor: a morning peak, a quiet afternoon, a bigger evening peak.
+  d.setHours(pick([6, 7, 7, 7, 8, 8, 9, 10, 11, 12, 13, 15, 16, 17, 17, 18, 18, 18, 19, 19, 19, 20, 20, 21]), int(0, 59), int(0, 59));
   return d > now ? new Date(now.getTime() - int(5, 90) * 60_000) : d;
 }
 
@@ -159,13 +160,13 @@ async function main() {
   }
   await prisma.transaction.createMany({ data: transactions });
 
-  // Gate taps over the last 14 days; denied members bounce at the gate.
+  // Gate taps over the last 8 weeks, enough for the club page's busy hours; denied members bounce at the gate.
   const logs: Prisma.AttendanceLogCreateManyInput[] = [];
   const visitors = [
     ...members,
     ...Object.values(CANON).map((c) => ({ id: c.id, branchId: BRANCHES[0], card: c.card, denied: c.status === 'ALLOWED' ? null : c.status })),
   ];
-  for (let daysAgo = 13; daysAgo >= 0; daysAgo--) {
+  for (let daysAgo = 55; daysAgo >= 0; daysAgo--) {
     for (const m of visitors) {
       if (rand() > (m.denied ? 0.12 : 0.45)) continue;
       const scannedAt = visitTime(daysAgo);

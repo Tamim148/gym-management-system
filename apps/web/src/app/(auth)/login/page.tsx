@@ -120,52 +120,54 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Demo personas from prisma seed; remove before a real launch. */}
-          <details className="group flex-1 p-6">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-xl border border-steel bg-obsidian px-4 hover:border-crimson">
-              <span>
-                <span className="block text-sm font-bold">Demo accounts</span>
-                <span className="block text-xs text-chrome">Fill a seeded member, coach, desk or admin login</span>
-              </span>
-              <ChevronDown className="h-4 w-4 text-chrome transition-transform group-open:rotate-180" aria-hidden="true" />
-            </summary>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-              {DEMO_ACCOUNTS.map((p) => {
-                const filled = identifier === p.identifier;
-                return (
-                  <li key={p.identifier}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIdentifier(p.identifier);
-                        setPassword(p.password);
-                        setError(null);
-                      }}
-                      className={`w-full rounded-xl border p-3 text-left transition-colors ${
-                        filled ? 'border-crimson bg-oxblood/40' : 'border-steel bg-obsidian hover:border-chrome'
-                      }`}
-                    >
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold">{p.label}</span>
-                        <span className="text-xs text-chrome">{p.role.replace('_', ' ')}</span>
-                      </span>
-                      <span className="mt-1 block truncate text-xs text-chrome">{p.note}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {DEMO_ACCOUNTS.some((p) => p.identifier === identifier) ? (
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => void login({ identifier, password, isSharedTablet })}
-                className={buttonClass('success', 'md', 'mt-3 w-full')}
-              >
-                Sign in as this persona
-              </button>
-            ) : null}
-          </details>
+          {/* Demo personas from prisma seed: local development only, stripped from production builds. */}
+          {process.env.NODE_ENV !== 'production' ? (
+            <details className="group flex-1 p-6">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-xl border border-steel bg-obsidian px-4 hover:border-crimson">
+                <span>
+                  <span className="block text-sm font-bold">Demo accounts</span>
+                  <span className="block text-xs text-chrome">Fill a seeded member, coach, desk or admin login</span>
+                </span>
+                <ChevronDown className="h-4 w-4 text-chrome transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                {DEMO_ACCOUNTS.map((p) => {
+                  const filled = identifier === p.identifier;
+                  return (
+                    <li key={p.identifier}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIdentifier(p.identifier);
+                          setPassword(p.password);
+                          setError(null);
+                        }}
+                        className={`w-full rounded-xl border p-3 text-left transition-colors ${
+                          filled ? 'border-crimson bg-oxblood/40' : 'border-steel bg-obsidian hover:border-chrome'
+                        }`}
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-bold">{p.label}</span>
+                          <span className="text-xs text-chrome">{p.role.replace('_', ' ')}</span>
+                        </span>
+                        <span className="mt-1 block truncate text-xs text-chrome">{p.note}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {DEMO_ACCOUNTS.some((p) => p.identifier === identifier) ? (
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void login({ identifier, password, isSharedTablet })}
+                  className={buttonClass('success', 'md', 'mt-3 w-full')}
+                >
+                  Sign in as this persona
+                </button>
+              ) : null}
+            </details>
+          ) : null}
         </section>
       </div>
     </main>

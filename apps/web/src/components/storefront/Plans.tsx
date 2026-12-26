@@ -5,7 +5,7 @@ import { formatBdt } from '@/lib/dal';
 import type { MembershipPlanItem } from '@/lib/types';
 import { INCLUDED_BENEFITS, PAYMENT_METHODS } from './content';
 
-export function Plans({ plans }: { plans: MembershipPlanItem[] }) {
+export function Plans({ plans }: { plans: MembershipPlanItem[] | null }) {
   return (
     <section id="memberships" className="scroll-mt-20 bg-black py-20 md:py-28">
       <div className="mx-auto max-w-7xl px-4 md:px-6">
@@ -16,8 +16,13 @@ export function Plans({ plans }: { plans: MembershipPlanItem[] }) {
           <p className="mt-4 text-lg text-silver">Prices in BDT. Pay with {PAYMENT_METHODS}.</p>
         </div>
 
-        <div data-reveal className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {plans.map((plan) => {
+        <div data-reveal aria-busy={plans === null} className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {plans === null
+            ? [0, 1, 2, 3].map((i) => (
+                <div key={i} className="h-72 animate-pulse rounded-2xl border border-steel bg-iron" aria-hidden="true" />
+              ))
+            : null}
+          {plans?.map((plan) => {
             const featured = plan.roamingEnabled;
             return (
               <div
@@ -26,7 +31,7 @@ export function Plans({ plans }: { plans: MembershipPlanItem[] }) {
                   featured ? 'border-crimson bg-oxblood-deep/40' : 'border-steel bg-iron transition-colors duration-200 hover:border-chrome/60'
                 }`}
               >
-                <h3 className="font-display text-2xl leading-tight font-extrabold text-chalk uppercase">
+                <h3 className="font-display text-2xl leading-tight font-extrabold text-balance text-chalk uppercase">
                   {plan.name}
                 </h3>
                 {featured || plan.offPeakOnly ? (
@@ -39,7 +44,7 @@ export function Plans({ plans }: { plans: MembershipPlanItem[] }) {
                 </p>
                 <p className="mt-1 text-sm text-chrome tabular-nums">
                   {plan.durationDays} days
-                  {plan.sessionCredits ? ` · ${plan.sessionCredits} class credits` : ''}
+                  {plan.sessionCredits ? ` · ${plan.sessionCredits} session credits` : ''}
                 </p>
                 <div className="mt-auto pt-8">
                   <Link

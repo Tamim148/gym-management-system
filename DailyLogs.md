@@ -4,6 +4,18 @@ A simple, plain-language record of every Git push across any branch (newest upda
 
 ---
 
+## 2026-12-26 — Club Detail Page (`/clubs/[slug]`), Busy Hours & Bug Fixes (BUG-20, BUG-33)
+
+- **Branch Pushed:** `pikachu`
+- **What Changed:**
+  - **Club Detail Page & Busy Hours:** Added `/clubs/[slug]` (starting with `/clubs/gulshan`) with a walkthrough video, club zone photos, live busy-hours chart (`GET /api/branches/:id/busy-hours`), Playwright E2E coverage (`tests/e2e/club.spec.ts`), and storefront/login/onboard/member refinements.
+  - **Public Campaign Privacy (BUG-20):** Public `GET /api/billing/campaigns` now returns only currently active offers without redemption counts; owner and branch managers use `GET /api/billing/campaigns/all` for the full list.
+  - **Past-Class Booking Block (BUG-33):** Booking a class that has already started now returns `409` on both the booking API and AI assistant, and the member schedule queries upcoming classes only (`?upcoming=true`).
+  - **QA Reports & Demo Seed:** Updated `tests/api/*`, `docs/testing/*`, and `prisma/seed-demo.ts` (`187/206` live API cases passing, `0` failures, `19` remaining bugs).
+- **Status:** `npm run lint`, `npm run build` (all 17 web routes including `/clubs/gulshan`), 32 unit tests, and 8 E2E Jest tests passed.
+
+---
+
 ## 2026-12-13 — Billing Checkout Guard (BUG-02 Follow-Up) & Desk Cash Default
 
 - **Branch Pushed:** `pikachu`

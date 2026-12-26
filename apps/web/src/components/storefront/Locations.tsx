@@ -2,9 +2,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Clock, MapPin } from 'lucide-react';
 import { BRANCH_CODES } from '@vintage/shared';
-import { buttonClass } from '@/components/ui/Button';
+import { buttonClass, CtaArrow } from '@/components/ui/Button';
 import type { BranchItem } from '@/lib/types';
-import { BRANCH_IMAGES, DEFAULT_STAFFED_HOURS, occupancyPct } from './content';
+import { BRANCH_IMAGES, CLUBS, DEFAULT_STAFFED_HOURS, occupancyPct } from './content';
 
 // Hover-capable screens: photos rest dark and desaturated, then light up on the hovered or focused club.
 // Touch screens never hover, so they always get the lit state.
@@ -29,6 +29,7 @@ export function Locations({ branches }: { branches: BranchItem[] }) {
         <div data-reveal className="mt-12 flex flex-col gap-3 lg:h-[34rem] lg:flex-row">
           {branches.map((branch) => {
             const pct = occupancyPct(branch.currentOccupancy, branch.maxOccupancy);
+            const club = CLUBS.find((c) => c.code === branch.code);
             const photo = BRANCH_IMAGES[branch.code] ?? BRANCH_IMAGES[BRANCH_CODES.GULSHAN];
             return (
               <article
@@ -70,7 +71,17 @@ export function Locations({ branches }: { branches: BranchItem[] }) {
                     </p>
                   ) : null}
 
-                  <div className="mt-5 grid grid-cols-2 gap-2">
+                  {club ? (
+                    <Link
+                      href={`/clubs/${club.slug}`}
+                      className={buttonClass('secondary', 'md', 'mt-5 w-full border-white/40 bg-black/60 px-2 text-xs whitespace-nowrap')}
+                    >
+                      Walk the floor
+                      <CtaArrow />
+                    </Link>
+                  ) : null}
+
+                  <div className={`grid grid-cols-2 gap-2 ${club ? 'mt-2' : 'mt-5'}`}>
                     <Link href={`/onboard?branch=${encodeURIComponent(branch.code)}`} className={buttonClass('primary', 'md', 'px-2 text-xs whitespace-nowrap')}>
                       Join here
                     </Link>

@@ -37,7 +37,8 @@ export function HomeTab({
   const next = data.sessions.find(
     (s) => !s.isCancelled && (s.myBookingStatus === BookingStatus.CONFIRMED || s.myBookingStatus === BookingStatus.WAITLISTED),
   );
-  const offer = data.campaigns[0];
+  const homeBranchId = user.homeBranchId;
+  const offer = data.campaigns.find((c) => !c.branchId || c.branchId === homeBranchId);
 
   return (
     <div className="space-y-4">
@@ -263,7 +264,7 @@ export function WorkoutsTab({ data }: { data: MemberData }) {
       <h2 className="font-display text-2xl font-bold uppercase">Check-ins</h2>
       <p className="mt-1 text-xs text-chrome">Your recent verified gate entries.</p>
       {visits.length === 0 ? (
-        <p className="mt-4 text-xs text-chrome">No check-ins yet. Scan your pass at the gate or in /simulator.</p>
+        <p className="mt-4 text-xs text-chrome">No check-ins yet. Scan your pass at the gate to see your visits here.</p>
       ) : (
         <ul className="mt-4 space-y-2.5">
           {visits.map((v) => (

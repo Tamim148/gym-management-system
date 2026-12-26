@@ -135,10 +135,12 @@ function OnboardFlow() {
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Sign in instead
           </Link>
-          <Link href="/dev-inbox" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-steel px-4 text-xs font-bold text-amber-400 uppercase hover:border-amber-400">
-            <Inbox className="h-4 w-4" aria-hidden="true" />
-            Dev inbox
-          </Link>
+          {process.env.NODE_ENV !== 'production' ? (
+            <Link href="/dev-inbox" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-steel px-4 text-xs font-bold text-amber-400 uppercase hover:border-amber-400">
+              <Inbox className="h-4 w-4" aria-hidden="true" />
+              Dev inbox
+            </Link>
+          ) : null}
         </nav>
 
         <div className="grid gap-6 lg:grid-cols-12">

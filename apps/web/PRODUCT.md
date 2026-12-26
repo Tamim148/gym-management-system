@@ -34,7 +34,7 @@ One membership system across three Dhaka strength clubs where the gate itself kn
 - Roles: SUPER_ADMIN, BRANCH_MANAGER, FRONT_DESK, TRAINER, MEMBER; staff are branch-scoped.
 - Next.js App Router PWA (`apps/web`), NestJS API (`apps/api`), Prisma on PostgreSQL with RLS.
 - Landing page primary action: **Join Now** (onboarding at `/onboard`). Free-pass lead form is secondary.
-- **Open, not final:** branch addresses, coach names and specialties, plan names and prices (2,500 / 3,500 / 9,500 / 14,500 BDT), staffed hours. Keep current values; do not present new figures as fact.
+- **Open, not final:** branch addresses, coach names and specialties, plan names and prices (2,400 / 3,500 / 5,500 / 12,000 BDT, as in `prisma/seed.ts`, which is what checkout charges), staffed hours, the exact map pin of each club. Keep current values; do not present new figures as fact.
 
 ## Brand Commitments
 

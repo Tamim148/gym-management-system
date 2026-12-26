@@ -296,14 +296,14 @@ All IDs below start with `7e570000-0000-4000-8000-000000000`, followed by the la
 | ID | Scenario | As | Request | Expected | Bug |
 | --- | --- | --- | --- | --- | --- |
 | P-01 | Public plans | — | `GET /api/billing/plans` | 4 or more plans, cheapest first | |
-| P-02 | Public campaigns | — | `GET /api/billing/campaigns` | no `TSTPAUSED` or `TSTEIDOLD` | BUG-20 |
+| P-02 | Public campaigns | —; tahmina; owner | `GET /api/billing/campaigns`; `GET /api/billing/campaigns/all` twice | no `TSTPAUSED` or `TSTEIDOLD`, no redemption counts; 403; the full list includes `TSTPAUSED` | |
 | P-03 | Buy a plan, then enter | moushumi | `POST /api/billing/checkout` `{planId:STD, paymentMethod:"MOCK_BKASH"}`, then desk.dhanmondi verifies TST-RFID-1010 at D | 201 `CLEARED`, 3500, a `subscriptionId`; the gate allows entry | |
 | P-04 | 10% promo | sanjida | checkout STD `promoCode:"TSTBOISHAKH"` | `amountBdt` 3150, `discountAppliedBdt` 350 | |
 | P-05 | Branch-only promo | rumana; sharmin | checkout `promoCode:"TSTUTTARA"` | Gulshan member 400; Uttara member 201 at 3200 | |
 | P-06 | Bad promo codes | rumana | `TSTEIDOLD`, `TSTPAUSED`, `NOSUCHCODE` | 400 for each | |
 | P-07 | Promo code case and spaces | rumana | `promoCode:" tstboishakh "` | 201 | |
 | P-08 | Single-use promo | rafiqul, then pritom | `TSTVICTORY` twice | 201, then 409 | |
-| P-09 | Failed payment and promo use | rumana | checkout `TSTEKUSHEY` with `simulateMode:"FAIL"`, then `GET /billing/campaigns` | `status:"FAILED"`; `redemptionCount` stays 0 | BUG-08 |
+| P-09 | Failed payment and promo use | rumana | checkout `TSTEKUSHEY` with `simulateMode:"FAIL"`, then `GET /billing/campaigns/all` as owner | `status:"FAILED"`; `redemptionCount` stays 0 | BUG-08 |
 | P-10 | Family discount | karim | checkout `{userId:{rafi}, planId:STD}` | 2975 (15% off) | |
 | P-11 | Pay for someone outside the family | tahmina | checkout `{userId:{mahbub}}` | 403 | |
 | P-12 | Partial payment, then settle the rest | desk.uttara | checkout `{userId:{rubina}, isPartialPayment:true, partialPaidBdt:1000}`; settle-due 1000; settle-due with no amount; settle-due again | 201 (due 2500); due 1500 and PARTIAL; PAID; 400 | |
@@ -363,6 +363,8 @@ All IDs below start with `7e570000-0000-4000-8000-000000000`, followed by the la
 | S-25 | Mark a cancelled booking ATTENDED | arif | `PATCH …205/attendance` `{status:"ATTENDED"}` | 400/409 | BUG-16 |
 | S-26 | My bookings | tahmina | `GET /api/scheduling/bookings/me` | includes …204 | |
 | S-27 | Cancel someone else's booking | tahmina | `DELETE /api/scheduling/bookings/…202` | 403 | |
+| S-38 | Book a class that has started | member | `POST /api/scheduling/sessions/:id/book`; the same through the assistant; `GET /api/scheduling/sessions?upcoming=true` | 409; 404; the class is not listed | |
+| S-39 | Public timetable | — | `GET /api/scheduling/timetable?branchId=G` | upcoming group classes within 7 days; no PT, no booking details | |
 
 ### Facility: lockers, equipment, tickets (15)
 
@@ -391,6 +393,7 @@ All IDs below start with `7e570000-0000-4000-8000-000000000`, followed by the la
 | B-01 | Public branch list | — | `GET /api/branches` | 3 branches; Uttara's `coaches` include Coach Shirin; `staffedHours` is set | |
 | B-02 | Edge node offline and back | manager.gulshan | `PATCH /api/branches/G/edge-status` `{edgeNodeOnline:false}`, then `true` | 200 with `edgeNodeOnline:false`; 200 | |
 | B-03 | Edge status permissions | manager.gulshan; tahmina; manager.gulshan | PATCH D; PATCH G; `{edgeNodeOnline:"no"}` | 403; 403; 400 | |
+| B-05 | Public busy hours | — | `GET /api/branches/:id/busy-hours` | 7 days of 24 percentages, or `days:null` without enough history; no head counts | |
 
 ### Admin (9)
 

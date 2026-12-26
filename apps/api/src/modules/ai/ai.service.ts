@@ -332,9 +332,9 @@ export class AiService {
           const session = await tx.session.findUnique({
             where: { id: targetSessionId },
           });
-          if (!session || session.isCancelled) {
+          if (!session || session.isCancelled || session.startTime <= new Date()) {
             throw new NotFoundException(
-              'Selected training session is unavailable or cancelled',
+              'Selected training session is unavailable, cancelled or already started',
             );
           }
 
@@ -568,7 +568,7 @@ export class AiService {
 
       try {
         const sessions = await this.prisma.session.findMany({
-          where: { isCancelled: false },
+          where: { isCancelled: false, startTime: { gt: new Date() } },
           orderBy: { startTime: 'asc' },
           take: 10,
         });

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { BrandCrest } from '@/components/ui/BrandCrest';
 import { buttonClass } from '@/components/ui/Button';
@@ -19,7 +20,9 @@ const itemClass = (active: boolean) =>
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [current, setCurrent] = useState('top');
+  const onHome = usePathname() === '/';
+  // A club page sits under Locations.
+  const [current, setCurrent] = useState(onHome ? 'top' : 'locations');
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -30,6 +33,7 @@ export function SiteHeader() {
 
   // Scroll-spy: the section crossing a band just above mid-screen owns the underline.
   useEffect(() => {
+    if (!onHome) return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setCurrent(e.target.id);
@@ -37,13 +41,13 @@ export function SiteHeader() {
       { rootMargin: '-40% 0px -55% 0px' },
     );
     for (const l of ALL_LINKS) {
-      const el = l.href.startsWith('#') ? document.getElementById(l.href.slice(1)) : null;
+      const el = l.href.startsWith('/#') ? document.getElementById(l.href.slice(2)) : null;
       if (el) io.observe(el);
     }
     return () => io.disconnect();
-  }, []);
+  }, [onHome]);
 
-  const isActive = (href: string) => href === `#${current}`;
+  const isActive = (href: string) => href === `/#${current}`;
 
   return (
     <header
@@ -55,14 +59,14 @@ export function SiteHeader() {
         {/* Desktop: links left of the crest */}
         <nav className="hidden h-full items-center gap-7 xl:flex" aria-label="Main">
           {NAV_LEFT.map((l) => (
-            <a key={l.href} href={l.href} aria-current={isActive(l.href) ? 'true' : undefined} className={itemClass(isActive(l.href))}>
+            <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? 'true' : undefined} className={itemClass(isActive(l.href))}>
               {l.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         {/* Phones and tablets: crest left, like the reference */}
-        <Link href="#top" className="flex items-center gap-3 xl:hidden" aria-label="Vintage Aesthetics Gym home">
+        <Link href="/#top" className="flex items-center gap-3 xl:hidden" aria-label="Vintage Aesthetics Gym home">
           <BrandCrest size={44} priority />
           <span className="hidden font-display text-xl font-extrabold tracking-wide text-chalk uppercase sm:inline">
             Vintage Aesthetics
@@ -70,15 +74,15 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop: centred crest, hanging just past the bar */}
-        <Link href="#top" className="hidden translate-y-2 xl:block" aria-label="Vintage Aesthetics Gym home">
+        <Link href="/#top" className="hidden translate-y-2 xl:block" aria-label="Vintage Aesthetics Gym home">
           <BrandCrest size={68} priority />
         </Link>
 
         <div className="hidden h-full items-center justify-end gap-7 xl:flex">
           {NAV_RIGHT.map((l) => (
-            <a key={l.href} href={l.href} aria-current={isActive(l.href) ? 'true' : undefined} className={itemClass(isActive(l.href))}>
+            <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? 'true' : undefined} className={itemClass(isActive(l.href))}>
               {l.label}
-            </a>
+            </Link>
           ))}
           <MoreMenu active={NAV_MORE.some((l) => isActive(l.href))} />
           <div className="flex items-center gap-2">
@@ -111,7 +115,7 @@ export function SiteHeader() {
       {open ? (
         <nav id="site-menu" className="border-t border-steel px-4 pb-5 xl:hidden" aria-label="Main">
           {[...ALL_LINKS, { href: CONTACT_HREF, label: 'Contact us' }].map((l) => (
-            <a
+            <Link
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
@@ -121,7 +125,7 @@ export function SiteHeader() {
               }`}
             >
               {l.label}
-            </a>
+            </Link>
           ))}
         </nav>
       ) : null}
@@ -171,14 +175,14 @@ function MoreMenu({ active }: { active: boolean }) {
           className="absolute top-full right-0 mt-2 w-60 rounded-2xl border border-steel bg-black/95 p-2 shadow-[0_16px_40px_rgba(0,0,0,0.55)] backdrop-blur-md transition-[opacity,translate] duration-150 ease-out starting:-translate-y-1 starting:opacity-0"
         >
           {NAV_MORE.map((l) => (
-            <a
+            <Link
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
               className="flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-silver transition-colors hover:bg-white/5 hover:text-chalk"
             >
               {l.label}
-            </a>
+            </Link>
           ))}
         </div>
       ) : null}

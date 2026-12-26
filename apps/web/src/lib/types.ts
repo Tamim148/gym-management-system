@@ -123,6 +123,9 @@ export interface CampaignItem {
   isActive: boolean;
 }
 
+/** What the public offer list returns: only codes checkout accepts now, so there is no isActive or redemption count. */
+export type OfferItem = Omit<CampaignItem, 'branchName' | 'maxRedemptions' | 'redemptionsCount' | 'isActive'>;
+
 export interface AttendanceLogItem {
   id: string;
   branchId: string;

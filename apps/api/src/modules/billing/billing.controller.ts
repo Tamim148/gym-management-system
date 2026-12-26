@@ -116,6 +116,12 @@ export class BillingController {
 
   @Public()
   @Get('campaigns')
+  listOffers() {
+    return this.billingService.listOffers();
+  }
+
+  @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_MANAGER)
+  @Get('campaigns/all')
   listCampaigns() {
     return this.billingService.listCampaigns();
   }

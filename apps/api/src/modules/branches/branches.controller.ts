@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch } from '@nestjs/common';
 import { RequestAuthContext, UserRole } from '@vintage/shared';
 import { z } from 'zod';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe';
@@ -17,6 +17,12 @@ export class BranchesController {
   @Get()
   listBranches() {
     return this.branchesService.listBranches();
+  }
+
+  @Public()
+  @Get(':id/busy-hours')
+  busyHours(@Param('id', ParseUUIDPipe) id: string) {
+    return this.branchesService.busyHours(id);
   }
 
   @Roles(UserRole.SUPER_ADMIN, UserRole.BRANCH_MANAGER, UserRole.FRONT_DESK)

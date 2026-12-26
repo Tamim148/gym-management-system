@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -19,7 +20,7 @@ import {
 } from '@vintage/shared';
 import { z } from 'zod';
 import { ZodValidationPipe } from '../../common/zod-validation.pipe';
-import { CurrentUser, Roles } from '../auth/auth.decorators';
+import { CurrentUser, Public, Roles } from '../auth/auth.decorators';
 import { SchedulingService } from './scheduling.service';
 
 const MarkAttendanceSchema = z.object({
@@ -35,12 +36,20 @@ export class SchedulingController {
     @Query('branchId') branchId?: string,
     @Query('trainerId') trainerId?: string,
     @Query('includeCancelled') includeCancelled?: string,
+    @Query('upcoming') upcoming?: string,
   ) {
     return this.schedulingService.listSessions({
       branchId,
       trainerId,
       includeCancelled: includeCancelled === 'true',
+      upcoming: upcoming === 'true',
     });
+  }
+
+  @Public()
+  @Get('timetable')
+  listTimetable(@Query('branchId', ParseUUIDPipe) branchId: string) {
+    return this.schedulingService.listTimetable(branchId);
   }
 
   @Get('bookings/me')

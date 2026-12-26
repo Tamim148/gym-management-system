@@ -5,10 +5,13 @@ import { apiGet } from '@/lib/api';
 import { FALLBACK_BRANCHES, FALLBACK_PLANS } from '@/lib/fallback-data';
 import type { BranchItem, MembershipPlanItem } from '@/lib/types';
 
-/** Live branches and plans, starting from (and falling back to) the static seed copy. */
+/**
+ * Live branches and plans. Branches start from the static seed copy; plans stay null until the API answers or fails,
+ * so a visitor never sees one price turn into another.
+ */
 export function useStorefrontData() {
   const [branches, setBranches] = useState<BranchItem[]>(FALLBACK_BRANCHES);
-  const [plans, setPlans] = useState<MembershipPlanItem[]>(FALLBACK_PLANS);
+  const [plans, setPlans] = useState<MembershipPlanItem[] | null>(null);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
@@ -19,7 +22,7 @@ export function useStorefrontData() {
     ]).then(([branchRes, planRes]) => {
       if (!mounted) return;
       if (Array.isArray(branchRes) && branchRes.length > 0) {
-        // The API omits marketing fields (hours, coaches) for some branches; keep the seed copy for those.
+        // Older API builds omit staffedHours; keep the seed copy for those.
         setBranches(
           branchRes.map((b) => {
             const fallback = FALLBACK_BRANCHES.find((fb) => fb.code === b.code);
@@ -27,13 +30,12 @@ export function useStorefrontData() {
               ...fallback,
               ...b,
               staffedHours: b.staffedHours ?? fallback?.staffedHours,
-              coaches: b.coaches?.length ? b.coaches : fallback?.coaches,
             };
           }),
         );
         setLive(true);
       }
-      if (Array.isArray(planRes) && planRes.length > 0) setPlans(planRes);
+      setPlans(Array.isArray(planRes) && planRes.length > 0 ? planRes : FALLBACK_PLANS);
     });
     return () => {
       mounted = false;

@@ -41,7 +41,7 @@
 | [BUG-17](#bug-17) | Medium | Billing | Trainers can read every payment record in their branch | P-26 |
 | [BUG-18](#bug-18) | Low | Admin | The transactions CSV has no UTF-8 BOM, so Excel garbles Bangla names | D-08 |
 | [BUG-19](#bug-19) | Low | Users | A family "primary payer" can be staff, a dependent, or at another branch | U-23 |
-| [BUG-20](#bug-20) | Low | Billing | The public campaign list shows paused and expired codes and redemption counts | P-02 |
+| [BUG-20](#bug-20) | Low (fixed 2026-12-26) | Billing | The public campaign list shows paused and expired codes and redemption counts | P-02 |
 | [BUG-21](#bug-21) | Low | Access | Offline taps on unknown cards are not recorded, so every replay reprocesses them | X-34 |
 | [BUG-22](#bug-22) | High (fixed 2026-12-09) | Access | Occupancy only ever goes up: there is no check-out and no capacity limit | code review, X-01 |
 | [BUG-23](#bug-23) | High (fixed 2026-12-09) | Billing | Frozen plans never unfreeze: no job or endpoint ends a freeze | code review |
@@ -54,6 +54,7 @@
 | [BUG-30](#bug-30) | Low | Tooling | `npm run dev:api` restarts mid-request on Windows when node_modules files are first read | observed |
 | [BUG-31](#bug-31) | Low | Scheduling | Cancelling a PT booking never returns its credit; promotion from the waitlist into PT never charges one | code review |
 | [BUG-32](#bug-32) | Low | Facility | A desk tap with no member assigns the locker to the staff member; roaming members can't use lockers away from home | code review |
+| [BUG-33](#bug-33) | High (fixed 2026-12-26) | Scheduling, AI | Classes that have already started or finished can still be booked | S-38 |
 
 \* BUG-02 is Critical the moment a real payment gateway is connected. While payments are mocked it is a design flaw that must be fixed before then.
 
@@ -62,11 +63,11 @@
 | Severity | Count |
 | --- | --- |
 | Critical | 2 |
-| High | 6 |
+| High | 7 |
 | Medium | 11 |
 | Low | 13 |
 
-23 of the 32 are confirmed by the automated run, through 28 failing cases. The other 9 come from code review or were observed while testing.
+23 of the first 32 are confirmed by the 2026-12-07 run, through 28 failing cases. The other 9 come from code review or were observed while testing. BUG-33 was found on 2026-12-26 by using the member app.
 
 ### Checked and found fine
 
@@ -603,6 +604,8 @@ The dependent then gets the 15% family discount on every checkout ([users.servic
 
 **The public campaign list leaks paused and expired codes**
 
+**Status:** Fixed 2026-12-26. The public list returns only offers that checkout would accept now, without redemption counts. The full list is at `GET /api/billing/campaigns/all` for the owner and branch managers. The member app shows an offer only if it is for all clubs or for the member's home club.
+
 **Endpoint:** `GET /api/billing/campaigns`, which needs no login
 
 **Test:** P-02
@@ -739,6 +742,26 @@ The dependent then gets the 15% family discount on every checkout ([users.servic
 - Require a target member for staff taps.
 - Scope by the member's plan, not their home branch.
 - Catch P2002 and return 409.
+
+### BUG-33
+
+**Classes that have already started can be booked**
+
+**Status:** Fixed 2026-12-26. Booking a started class returns 409, the assistant refuses it and no longer suggests it, and the member app lists upcoming classes only (`GET /api/scheduling/sessions?upcoming=true`).
+
+**Endpoints:**
+- `POST /api/scheduling/sessions/:id/book`
+- `POST /api/ai/chat` (confirm booking)
+
+**Test:** S-38
+
+**Steps:** On 26 December, book a class that ran on 25 December.
+
+**Expected:** Refused.
+
+**Actual:** 201 `CONFIRMED`. The member app listed the class with a working Book button.
+
+**Cause:** Booking never compared the class start time with the current time.
 
 ---
 

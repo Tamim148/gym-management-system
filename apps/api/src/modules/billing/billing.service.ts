@@ -705,6 +705,27 @@ export class BillingService {
     );
   }
 
+  /** Public offers: only codes that checkout would accept now, without redemption counts (BUG-20). */
+  async listOffers() {
+    const now = new Date();
+    const campaigns = await this.prisma.campaign.findMany({
+      where: { isActive: true, startDate: { lte: now }, endDate: { gte: now } },
+      orderBy: { createdAt: 'desc' },
+    });
+    return campaigns
+      .filter((c) => c.maxRedemptions === null || c.redemptionCount < c.maxRedemptions)
+      .map(({ id, name, promoCode, discountType, discountValue, branchId, startDate, endDate }) => ({
+        id,
+        name,
+        promoCode,
+        discountType,
+        discountValue,
+        branchId,
+        startDate,
+        endDate,
+      }));
+  }
+
   listCampaigns() {
     return this.prisma.campaign.findMany({
       orderBy: { createdAt: 'desc' },

@@ -11,7 +11,8 @@ type VisitWindow = FreePassLeadPayload['preferredVisitWindow'];
 
 const BD_MOBILE = /^\+?8801[3-9]\d{8}$/;
 
-export function FreePass({ branches }: { branches: BranchItem[] }) {
+/** `club` fixes the pass to one club (club pages); without it the visitor picks from the list. */
+export function FreePass({ branches, club }: { branches: BranchItem[]; club?: BranchItem }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('+8801');
   const [branchId, setBranchId] = useState('');
@@ -22,7 +23,7 @@ export function FreePass({ branches }: { branches: BranchItem[] }) {
   const [error, setError] = useState<string | null>(null);
 
   // Branch list can be swapped for live data after mount; fall back to the first branch.
-  const selectedBranch = branches.find((b) => b.id === branchId) ?? branches[0];
+  const selectedBranch = club ?? branches.find((b) => b.id === branchId) ?? branches[0];
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -66,7 +67,7 @@ export function FreePass({ branches }: { branches: BranchItem[] }) {
             Try a day free
           </h2>
           <p className="mt-5 text-lg leading-relaxed text-silver">
-            Not ready to join? Pick a club and a time. Reception gives you a check-in code, a coach
+            Not ready to join? Pick {club ? 'a time' : 'a club and a time'}. Reception gives you a check-in code, a coach
             shows you the floor, and there's no contract to sign.
           </p>
         </div>
@@ -107,17 +108,19 @@ export function FreePass({ branches }: { branches: BranchItem[] }) {
                   <span className="va-label">Mobile number</span>
                   <input className="va-field" type="tel" required autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+8801712345678" />
                 </label>
-                <label>
-                  <span className="va-label">Club</span>
-                  <select className="va-field" value={selectedBranch?.id} onChange={(e) => setBranchId(e.target.value)}>
-                    {branches.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
+                {club ? null : (
+                  <label>
+                    <span className="va-label">Club</span>
+                    <select className="va-field" value={selectedBranch?.id} onChange={(e) => setBranchId(e.target.value)}>
+                      {branches.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <label className={club ? 'sm:col-span-2' : undefined}>
                   <span className="va-label">Best time</span>
                   <select className="va-field" value={visitWindow} onChange={(e) => setVisitWindow(e.target.value as VisitWindow)}>
                     <option value="MORNING">Morning (7–11 AM)</option>
